@@ -54,6 +54,20 @@ namespace MiSoNyeo.Tests
             }));
         }
 
+        // 무승부, 카운터 실패 순서
+        [Test]
+        public void FinisherRepeatLines_MatchDesign()
+        {
+            Assert.That(config.stages.Select(e => new[] { e.finisherDrawLine, e.finisherFailLine }), Is.EqualTo(new[]
+            {
+                new[] { "어라? 아직 안 끝났네!", "아하하! 같이 웃거나 울어보라니까!" },
+                new[] { "뭐야, 너도 화났냐?!", "울든가, 아예 입을 다물든가 해!" },
+                new[] { "어머, 따라서 웃는 건 별로 재미없는데?", "아가, 화라도 내보렴. 아니면 차라리 무시해 보겠니?" },
+                new[] { "…아무런 반응도 없는 거야?", "차라리 화를 내거나… 나를 비웃어 줘." },
+                new[] { "눈물로 왕관을 얻을 수는 없네.", "미소조차 지을 수 없는 건가? 나를 비웃어 보아도 좋네." },
+            }));
+        }
+
         [Test]
         public void SituationLines_MatchDesign()
         {

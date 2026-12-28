@@ -100,6 +100,13 @@ namespace MiSoNyeo.Tests
             foreach (var text in root.GetComponentsInChildren<TMP_Text>(true))
                 texts += text.text;
 
+            foreach (var guid in AssetDatabase.FindAssets("t:CharacterData", new[] { "Assets/Data" }))
+            {
+                var property = new SerializedObject(AssetDatabase.LoadAssetAtPath<CharacterData>(AssetDatabase.GUIDToAssetPath(guid))).GetIterator();
+                while (property.NextVisible(true))
+                    if (property.propertyType == SerializedPropertyType.String) texts += property.stringValue;
+            }
+
             var font = File.ReadAllText("Assets/Fonts/NotoSansKR-Medium SDF.asset");
             foreach (var character in texts)
                 if (!char.IsControl(character))

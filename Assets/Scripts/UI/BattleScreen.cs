@@ -250,8 +250,7 @@ namespace MiSoNyeo
                 if (Battle.Phase != BattlePhase.Finisher) yield break;
 
                 ShowUniqueExpression();
-                // 문구가 정해지면 EnemyData의 대사로 바꾼다(T14).
-                yield return Talk(outcome == Outcome.Draw ? "(무승부 추가 대사 자리)" : "(카운터 실패 힌트 대사 자리)", Battle.JustReachedHalfHp ? Player.halfHpLine : null);
+                yield return Talk(outcome == Outcome.Draw ? Enemy.finisherDrawLine : Enemy.finisherFailLine, Battle.JustReachedHalfHp ? Player.halfHpLine : null);
             }
         }
 

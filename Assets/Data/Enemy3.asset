@@ -44,6 +44,8 @@ MonoBehaviour:
     text: "\uB098\uC787\uAC12 \uC880 \uD558\uC9C0 \uADF8\uB798."
   - isPlayer: 0
     text: "\uB05D\uAE4C\uC9C0 \uC584\uBBF8\uC6B4 \uC544\uC774\uAD6C\uB098, \uC815\uB9D0."
+  finisherDrawLine: "\uC5B4\uBA38, \uB530\uB77C\uC11C \uC6C3\uB294 \uAC74 \uBCC4\uB85C \uC7AC\uBBF8\uC5C6\uB294\uB370?"
+  finisherFailLine: "\uC544\uAC00, \uD654\uB77C\uB3C4 \uB0B4\uBCF4\uB834. \uC544\uB2C8\uBA74 \uCC28\uB77C\uB9AC \uBB34\uC2DC\uD574 \uBCF4\uACA0\uB2C8?"
   uniqueMatchup:
     winsAgainst: 0200000003000000i
     losesTo: 0100000004000000i

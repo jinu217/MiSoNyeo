@@ -23,6 +23,11 @@ namespace MiSoNyeo
         public DialogueLine[] beforeBattle;
         public DialogueLine[] afterBattle;
 
+        [Header("필살기 대결을 반복할 때의 대사")]
+        [TextArea] public string finisherDrawLine;
+        [Tooltip("주인공이 카운터에 실패하고 살아남았을 때. 카운터 표정의 단서를 준다.")]
+        [TextArea] public string finisherFailLine;
+
         [Tooltip("고유 표정 기준. Loses To가 플레이어의 카운터 표정이다.")]
         public Matchup uniqueMatchup;
 
