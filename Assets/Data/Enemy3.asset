@@ -37,7 +37,7 @@ MonoBehaviour:
   revealVoice: {fileID: 0}
   counterSuccessVoice: {fileID: 0}
   counterFailVoice: {fileID: 0}
-  background: {fileID: 0}
+  background: {fileID: 21300000, guid: 484e1a7ef21e50746b569e6e8cd78d74, type: 3}
   beforeBattle:
   - isPlayer: 0
     text: "\uC5B4\uBA38, \uC6B0\uB9AC \uC544\uAC00\uB3C4 \uCC9C\uD558\uC81C\uC77C\uBBF8\uAC00 \uB418\uACE0 \uC2F6\uC5C8\uB2C8?"

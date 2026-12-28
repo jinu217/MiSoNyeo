@@ -42,7 +42,7 @@
 ### 폴더
 
 - `Assets/Data/`: ScriptableObject 에셋
-- `Assets/Art/Characters/`, `Assets/Art/UI/`: 캐릭터 이미지, UI 이미지
+- `Assets/Art/Backgrounds/`, `Characters/`, `UI/`: 배경, 캐릭터, UI 이미지
 - `Assets/expression_battle_sfx_pack/`: 효과음
 - `Assets/voice_sfx_pack/`: 캐릭터 음성. 파일 이름은 기획서의 VOICE 번호와 같다
 - `Assets/Scripts/Data/`, `Battle/`, `UI/`: 데이터 클래스, 로직, 화면
