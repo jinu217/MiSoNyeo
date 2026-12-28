@@ -73,6 +73,60 @@ namespace MiSoNyeo.Tests
             AssertFreshBattle(1);
         }
 
+        void WinUntilBoss()
+        {
+            while (progress.StageIndex < config.stages.Length - 1)
+            {
+                Win();
+                progress.Continue();
+            }
+        }
+
+        void AssertUniqueExpressionLocked()
+        {
+            Assert.That(progress.CanUseUniqueExpression, Is.False);
+            Assert.Throws<InvalidOperationException>(() => progress.UseUniqueExpression());
+            Assert.That(progress.IsEnding, Is.False);
+        }
+
+        [Test]
+        public void UniqueExpression_StaysLockedUntilBossIsDefeated()
+        {
+            AssertUniqueExpressionLocked();
+            Win();
+            AssertUniqueExpressionLocked();
+            progress.Continue();
+
+            WinUntilBoss();
+            AssertUniqueExpressionLocked();
+            PlayNormalTurns(Expression.Smile);
+            Assert.That(progress.Battle.Phase, Is.EqualTo(BattlePhase.Finisher));
+            AssertUniqueExpressionLocked();
+        }
+
+        [Test]
+        public void UniqueExpression_StaysLockedAfterLosingToBoss()
+        {
+            WinUntilBoss();
+            PlayNormalTurns(Expression.Cry);
+
+            Assert.That(progress.Battle.Phase, Is.EqualTo(BattlePhase.Lost));
+            AssertUniqueExpressionLocked();
+        }
+
+        [Test]
+        public void UniqueExpression_LeadsToEndingOnceAfterBossIsDefeated()
+        {
+            WinUntilBoss();
+            Win();
+            Assert.That((progress.CanUseUniqueExpression, progress.IsEnding), Is.EqualTo((true, false)), "플레이어가 고르기 전에는 엔딩으로 가지 않는다");
+
+            progress.UseUniqueExpression();
+
+            Assert.That((progress.CanUseUniqueExpression, progress.IsEnding), Is.EqualTo((false, true)));
+            Assert.Throws<InvalidOperationException>(() => progress.UseUniqueExpression());
+        }
+
         [Test]
         public void Continue_IsRejectedBeforeBattleEnds()
         {

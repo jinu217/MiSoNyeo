@@ -146,6 +146,12 @@ namespace MiSoNyeo.Tests
 
             // 미소의 카운터(울상, 무표정)와 냉소의 카운터(미소, 분노)가 반반이다.
             AssertUniform(PlayerHistory(Smile, Sneer), Cry, Neutral, Smile, Anger);
+
+            // 미소의 카운터(울상, 무표정)와 분노의 카운터(미소, 무표정)는 무표정이 겹쳐 절반을 차지한다.
+            var counts = Count(PlayerHistory(Smile, Anger));
+            Assert.That(counts.Keys, Is.EquivalentTo(new[] { Smile, Cry, Neutral }));
+            Assert.That(counts[Neutral], Is.EqualTo(Draws / 2).Within(250));
+            Assert.That(counts[Smile], Is.EqualTo(Draws / 4).Within(250));
         }
 
         [Test]
