@@ -13,5 +13,8 @@ namespace MiSoNyeo
 
         public string uniqueExpressionName;
         public Sprite uniqueExpressionSprite;
+
+        [Tooltip("고유 표정을 처음 발동할 때의 대사")]
+        [TextArea] public string uniqueExpressionLine;
     }
 }

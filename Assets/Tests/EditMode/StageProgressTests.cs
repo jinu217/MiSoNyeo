@@ -35,6 +35,13 @@ namespace MiSoNyeo.Tests
             progress.Battle.PlayFinisher(progress.Enemy.uniqueMatchup.losesTo[0]);
         }
 
+        void LoseInFinisher()
+        {
+            PlayNormalTurns(Expression.Smile);
+            while (progress.Battle.Phase == BattlePhase.Finisher)
+                progress.Battle.PlayFinisher(progress.Enemy.uniqueMatchup.winsAgainst[0]);
+        }
+
         void AssertFreshBattle(int stage)
         {
             Assert.That(progress.StageIndex, Is.EqualTo(stage));
@@ -125,6 +132,40 @@ namespace MiSoNyeo.Tests
 
             Assert.That((progress.CanUseUniqueExpression, progress.IsEnding), Is.EqualTo((false, true)));
             Assert.Throws<InvalidOperationException>(() => progress.UseUniqueExpression());
+        }
+
+        [Test]
+        public void UniqueExpression_UnlocksAfterRetryingLostBossFinisher()
+        {
+            WinUntilBoss();
+            LoseInFinisher();
+            AssertUniqueExpressionLocked();
+            progress.Continue();
+            AssertUniqueExpressionLocked();
+
+            Win();
+
+            Assert.That(progress.CanUseUniqueExpression, Is.True);
+        }
+
+        [Test]
+        public void FirstCutIn_IsShownOncePerEnemyEvenAfterRetry()
+        {
+            Assert.That(progress.TryShowFirstCutIn(), Is.False, "일반 전투");
+            PlayNormalTurns(Expression.Smile);
+            Assert.That(progress.TryShowFirstCutIn(), Is.True, "최초 발동");
+            progress.Battle.PlayFinisher(progress.Enemy.uniqueMatchup.winsAgainst[0]);
+            Assert.That(progress.TryShowFirstCutIn(), Is.False, "같은 전투의 재대결");
+
+            LoseInFinisher();
+            progress.Continue();
+            PlayNormalTurns(Expression.Smile);
+            Assert.That(progress.TryShowFirstCutIn(), Is.False, "스테이지 재도전");
+
+            Win();
+            progress.Continue();
+            PlayNormalTurns(Expression.Smile);
+            Assert.That(progress.TryShowFirstCutIn(), Is.True, "다음 적의 최초 발동");
         }
 
         [Test]

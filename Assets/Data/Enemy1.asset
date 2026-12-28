@@ -22,6 +22,7 @@ MonoBehaviour:
   - {fileID: 0}
   uniqueExpressionName: "\uAD11\uC18C"
   uniqueExpressionSprite: {fileID: 0}
+  uniqueExpressionLine: "\uC544\uD558\uD558\uD558! \uC6C3\uC5B4\uBD10! \uC544\uB2C8\uBA74 \uC6B8\uAE30\uB77C\uB3C4 \uD558\uB358\uAC00!"
   uniqueMatchup:
     winsAgainst: 0100000004000000i
     losesTo: 0000000003000000i

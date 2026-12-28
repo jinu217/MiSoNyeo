@@ -22,6 +22,7 @@ MonoBehaviour:
   - {fileID: 0}
   uniqueExpressionName: "\uACA9\uB178"
   uniqueExpressionSprite: {fileID: 0}
+  uniqueExpressionLine: "\uC6B8\uB4E0 \uC785\uC744 \uB2E4\uBB3C\uB4E0 \uC0C1\uAD00\uC5C6\uC5B4!"
   uniqueMatchup:
     winsAgainst: 0000000002000000i
     losesTo: 0300000004000000i

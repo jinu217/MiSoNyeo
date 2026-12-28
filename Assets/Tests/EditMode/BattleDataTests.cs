@@ -41,6 +41,20 @@ namespace MiSoNyeo.Tests
         }
 
         [Test]
+        public void UniqueExpressionLines_MatchDesign()
+        {
+            Assert.That(config.stages.Append(config.player).Select(c => c.uniqueExpressionLine), Is.EqualTo(new[]
+            {
+                "아하하하! 웃어봐! 아니면 울기라도 하던가!",
+                "울든 입을 다물든 상관없어!",
+                "아가, 화라도 내보렴. 아니면 그 무뚝뚝한 얼굴로 끝까지 버텨보겠니?",
+                "차라리 화를 내든가… 비웃기라도 해줘.",
+                "미소와 비웃음, 그 뒤에 숨겨진 네 오만함을 보여봐.",
+                "…시시하네.",
+            }));
+        }
+
+        [Test]
         public void Tendencies_MatchDesign()
         {
             Assert.That(config.stages.Select(e => (e.tendency, e.tendencyChance)), Is.EqualTo(new[]
