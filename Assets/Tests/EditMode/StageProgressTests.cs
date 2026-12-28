@@ -1,0 +1,86 @@
+using System;
+using System.Collections.Generic;
+using NUnit.Framework;
+using UnityEditor;
+
+namespace MiSoNyeo.Tests
+{
+    public class StageProgressTests
+    {
+        BattleConfig config;
+        List<(EnemyData enemy, int turnCount)> aiCalls;
+        StageProgress progress;
+
+        [SetUp]
+        public void SetUp()
+        {
+            config = AssetDatabase.LoadAssetAtPath<BattleConfig>("Assets/Data/BattleConfig.asset");
+            aiCalls = new List<(EnemyData, int)>();
+            // 적은 항상 분노를 낸다. 미소로 이기고 울상으로 진다.
+            progress = new StageProgress(config, (enemy, turns) =>
+            {
+                aiCalls.Add((enemy, turns.Count));
+                return Expression.Anger;
+            });
+        }
+
+        void PlayNormalTurns(Expression player)
+        {
+            while (progress.Battle.Phase == BattlePhase.Normal) progress.Battle.PlayTurn(player);
+        }
+
+        void Win()
+        {
+            PlayNormalTurns(Expression.Smile);
+            progress.Battle.PlayFinisher(progress.Enemy.uniqueMatchup.losesTo[0]);
+        }
+
+        void AssertFreshBattle(int stage)
+        {
+            Assert.That(progress.StageIndex, Is.EqualTo(stage));
+            Assert.That(progress.Battle.Phase, Is.EqualTo(BattlePhase.Normal));
+            Assert.That(progress.Battle.PlayerHp, Is.EqualTo(config.player.maxHp));
+            Assert.That(progress.Battle.EnemyHp, Is.EqualTo(config.stages[stage].maxHp));
+            Assert.That(aiCalls[^1], Is.EqualTo((config.stages[stage], 0)), "새 전투의 AI는 빈 기록으로 시작한다");
+        }
+
+        [Test]
+        public void Winning_AdvancesThroughAllStagesInOrder()
+        {
+            for (var stage = 0; stage < config.stages.Length; stage++)
+            {
+                AssertFreshBattle(stage);
+                progress.Battle.PlayTurn(Expression.Cry);
+                Win();
+                Assert.That(progress.IsCleared, Is.EqualTo(stage == config.stages.Length - 1));
+                if (!progress.IsCleared) progress.Continue();
+            }
+
+            Assert.Throws<InvalidOperationException>(() => progress.Continue());
+        }
+
+        [Test]
+        public void Losing_RestartsSameStage()
+        {
+            Win();
+            progress.Continue();
+            progress.Battle.PlayTurn(Expression.Smile);
+            PlayNormalTurns(Expression.Cry);
+            Assert.That(progress.Battle.Phase, Is.EqualTo(BattlePhase.Lost));
+
+            progress.Continue();
+
+            AssertFreshBattle(1);
+        }
+
+        [Test]
+        public void Continue_IsRejectedBeforeBattleEnds()
+        {
+            Assert.Throws<InvalidOperationException>(() => progress.Continue());
+
+            PlayNormalTurns(Expression.Smile);
+            Assert.That(progress.Battle.Phase, Is.EqualTo(BattlePhase.Finisher));
+            Assert.Throws<InvalidOperationException>(() => progress.Continue());
+        }
+    }
+}

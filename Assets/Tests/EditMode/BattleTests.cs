@@ -77,6 +77,15 @@ namespace MiSoNyeo.Tests
             Assert.That(seenTurnCounts, Is.EqualTo(new[] { 0, 1 }), "일반 전투가 끝나면 더 고르지 않는다");
         }
 
+        [Test]
+        public void PlayTurn_RevealsEnemyChoiceMadeForThatTurn()
+        {
+            var battle = new Battle(config, enemy, turns => turns.Count == 0 ? Expression.Anger : Expression.Cry);
+
+            Assert.That(battle.PlayTurn(Expression.Anger).enemy, Is.EqualTo(Expression.Anger));
+            Assert.That(battle.PlayTurn(Expression.Cry).enemy, Is.EqualTo(Expression.Cry));
+        }
+
         // 고유 표정은 분노에 이기고 미소에 지며, 냉소와 무승부다.
         Battle StartFinisher(int playerHp)
         {
@@ -117,6 +126,38 @@ namespace MiSoNyeo.Tests
 
             battle.PlayFinisher(Expression.Anger);
             Assert.That((battle.Phase, battle.PlayerHp), Is.EqualTo((BattlePhase.Lost, 0)));
+        }
+
+        [Test]
+        public void PlayFinisher_Fail_DefeatsPlayerAtExactlyTwoHp()
+        {
+            var battle = StartFinisher(2);
+
+            battle.PlayFinisher(Expression.Anger);
+
+            Assert.That((battle.Phase, battle.PlayerHp), Is.EqualTo((BattlePhase.Lost, 0)));
+        }
+
+        [Test]
+        public void PlayFinisher_IsNotRecordedInTurnHistory()
+        {
+            IReadOnlyList<Turn> history = null;
+            config.player.maxHp = 3;
+            enemy.maxHp = 1;
+            enemy.uniqueMatchup = new Matchup { winsAgainst = new[] { Expression.Anger }, losesTo = new[] { Expression.Smile } };
+            var battle = new Battle(config, enemy, turns =>
+            {
+                history = turns;
+                return Expression.Anger;
+            });
+            battle.PlayTurn(Expression.Smile);
+
+            battle.PlayFinisher(Expression.Sneer);
+            battle.PlayFinisher(Expression.Anger);
+            battle.PlayFinisher(Expression.Smile);
+
+            Assert.That(battle.Phase, Is.EqualTo(BattlePhase.Won));
+            Assert.That(history.Count, Is.EqualTo(1));
         }
 
         [Test]
