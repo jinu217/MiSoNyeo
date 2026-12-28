@@ -82,6 +82,7 @@ namespace MiSoNyeo.Tests
             for (var stage = 0; stage < config.stages.Length; stage++)
             {
                 AssertFreshBattle(stage);
+                Assert.That(progress.IsFinalStage, Is.EqualTo(stage == config.stages.Length - 1));
                 progress.Battle.PlayTurn(Expression.Cry);
                 Win();
                 Assert.That(progress.IsCleared, Is.EqualTo(stage == config.stages.Length - 1));

@@ -26,6 +26,8 @@ namespace MiSoNyeo
             quitButton.onClick.AddListener(Quit);
         }
 
+        void Start() => sound.PlayMusic(Bgm.Title);
+
         IEnumerator EnterBattle(bool startOver)
         {
             sound.Play(Sfx.ButtonSelect);

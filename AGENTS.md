@@ -38,6 +38,7 @@
 - `QuillPointer`가 마우스 커서와 클릭 효과를 표시한다. 커서의 입력 잠금 상태는 `BattleScreen`이 정한다.
 - `VolumePanel`이 스피커 버튼과 음량 설정 창을 표시한다. 두 씬 모두 `Assets/Prefabs/Volume.prefab`을 쓰므로 위치와 모양은 프리팹에서 고친다. 창이 열려 있는 동안 `Time.timeScale`을 0으로 두어 게임을 멈추고 소리는 계속 재생한다. 음성과 배경음악의 음량은 `VolumeSettings`에 저장하고 `SoundPlayer`가 씬마다 적용한다.
 - 효과음은 `SoundPlayer.Play(Sfx)`로 재생한다. `Sfx` 값은 기획서의 SFX 번호와 같다.
+- 배경음악은 `SoundPlayer.PlayMusic(Bgm)`로 재생한다. `Bgm` 값은 기획서의 BGM 번호와 같다. 같은 곡을 다시 지정하면 끊지 않고 이어서 재생한다.
 - 음성은 캐릭터 데이터 에셋의 음성 칸에 넣고 `SoundPlayer.PlayPlayerVoice`, `PlayEnemyVoice`로 재생한다. 비어 있는 칸은 소리 없이 넘어간다.
 - 캐릭터와 배경 이미지는 `ImageSlot`으로 표시한다. 데이터 에셋의 이미지 칸이 비어 있으면 임시 이미지와 이름표가 나오고, 채우면 자리에 맞춰 표시된다. 자리에 맞춰 잘릴 때 얼굴이 보이도록 캐릭터 스프라이트의 기준점(pivot)은 얼굴에 둔다.
 
@@ -46,6 +47,7 @@
 - `Assets/Data/`: ScriptableObject 에셋
 - `Assets/Art/Backgrounds/`, `Characters/`, `UI/`: 배경, 캐릭터, UI 이미지
 - `Assets/expression_battle_sfx_pack/`: 효과음
+- `Assets/BGM/`: 배경음악. 곡명과 제작자는 `CREDITS.md`에 적는다
 - `Assets/voice_sfx_pack/`: 캐릭터 음성. 파일 이름은 기획서의 VOICE 번호와 같다
 - `Assets/Prefabs/`: 여러 씬이 함께 쓰는 UI
 - `Assets/Scripts/Data/`, `Battle/`, `UI/`: 데이터 클래스, 로직, 화면

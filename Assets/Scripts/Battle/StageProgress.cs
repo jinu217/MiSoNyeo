@@ -15,7 +15,8 @@ namespace MiSoNyeo
         public int StageIndex { get; private set; }
         public Battle Battle { get; private set; }
         public EnemyData Enemy => config.stages[StageIndex];
-        public bool IsCleared => StageIndex == config.stages.Length - 1 && Battle.Phase == BattlePhase.Won;
+        public bool IsFinalStage => StageIndex == config.stages.Length - 1;
+        public bool IsCleared => IsFinalStage && Battle.Phase == BattlePhase.Won;
 
         /// <summary>주인공의 고유 표정은 최종 보스를 이긴 뒤 이벤트에서 한 번만 쓸 수 있다.</summary>
         public bool CanUseUniqueExpression => IsCleared && !IsEnding;

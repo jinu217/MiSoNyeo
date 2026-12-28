@@ -468,6 +468,15 @@ MonoBehaviour:
   enemyVoice: {fileID: 70405321}
   voiceInterval: 5
   music: {fileID: 70405323}
+  musicClips:
+  - {fileID: 8300000, guid: 38e696faaaf83f94e9364265556d819b, type: 3}
+  - {fileID: 8300000, guid: 864dff64eaa596845a52bdc8223d91ca, type: 3}
+  - {fileID: 8300000, guid: 242aea5476eff684daa03c04bbae1541, type: 3}
+  - {fileID: 8300000, guid: 28cc334041931534baad89a18de7c79c, type: 3}
+  - {fileID: 8300000, guid: 405f94d011a33ad4e840df6be0239eec, type: 3}
+  - {fileID: 8300000, guid: 5c019fe25847e2f47987154c6ad26d3f, type: 3}
+  - {fileID: 8300000, guid: b7bd6e6b6f5a5204da6d6bd1c0953999, type: 3}
+  - {fileID: 8300000, guid: 27141e5022e336e4caec677a0df12026, type: 3}
 --- !u!82 &70405318
 AudioSource:
   m_ObjectHideFlags: 0

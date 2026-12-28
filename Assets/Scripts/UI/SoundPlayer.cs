@@ -35,7 +35,20 @@ namespace MiSoNyeo
         GlassShatter,
     }
 
-    /// <summary>효과음은 겹쳐서, 음성은 말하는 쪽마다 하나씩 재생한다.</summary>
+    /// <summary>기획서의 배경음 목록. 값은 BGM 번호와 같다.</summary>
+    public enum Bgm
+    {
+        Title = 1,
+        Tutorial,
+        Dialogue,
+        Battle,
+        Finisher,
+        BossBattle,
+        FinalEvent,
+        Ending,
+    }
+
+    /// <summary>효과음은 겹쳐서, 음성은 말하는 쪽마다 하나씩, 배경음악은 한 곡만 반복 재생한다.</summary>
     public class SoundPlayer : MonoBehaviour
     {
         [SerializeField] AudioSource source;
@@ -49,8 +62,9 @@ namespace MiSoNyeo
         [Tooltip("같은 음성을 다시 재생하기까지의 최소 간격(초)")]
         [SerializeField] float voiceInterval = 5f;
 
-        [Tooltip("배경음악. 음원은 아직 없다.")]
         [SerializeField] AudioSource music;
+        [Tooltip("BGM_01부터 번호 순서")]
+        [SerializeField] AudioClip[] musicClips;
 
         readonly Dictionary<AudioClip, float> voiceTimes = new();
 
@@ -64,6 +78,16 @@ namespace MiSoNyeo
         }
 
         public void Play(Sfx sfx) => source.PlayOneShot(clips[(int)sfx - 1]);
+
+        /// <summary>이미 나오고 있는 곡이면 처음으로 되돌리지 않고 이어서 재생한다.</summary>
+        public void PlayMusic(Bgm bgm)
+        {
+            var clip = musicClips[(int)bgm - 1];
+            if (music.clip == clip && music.isPlaying) return;
+
+            music.clip = clip;
+            music.Play();
+        }
 
         public void StartTyping() => typing.Play();
 

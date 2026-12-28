@@ -195,6 +195,7 @@ namespace MiSoNyeo
             while (true)
             {
                 ShowStage();
+                if (!isRetry) sound.PlayMusic(Bgm.Dialogue);
                 yield return Fade(0);
                 if (!isRetry)
                 {
@@ -225,6 +226,7 @@ namespace MiSoNyeo
         IEnumerator PlayTutorial()
         {
             tutorial = new Tutorial(config);
+            sound.PlayMusic(Bgm.Tutorial);
             dialogue.gameObject.SetActive(true);
             foreach (var line in config.tutorial.narration) yield return Say("", line);
             dialogue.gameObject.SetActive(false);
@@ -312,6 +314,7 @@ namespace MiSoNyeo
 
         IEnumerator PlayBattle()
         {
+            sound.PlayMusic(progress.IsFinalStage ? Bgm.BossBattle : Bgm.Battle);
             yield return PlayCutIn(startCutIn, Sfx.BattleStart);
             sound.PlayEnemyVoice(Enemy.startVoice);
             yield return Talk(Enemy.startLine, null);
@@ -328,6 +331,7 @@ namespace MiSoNyeo
                 if (!progress.IsCleared) yield return PlayFinish();
                 yield return Fade(1);
                 HideFullScreen();
+                sound.PlayMusic(progress.IsFinalStage ? Bgm.FinalEvent : Bgm.Dialogue);
             }
             turnGuide.text = "";
             if (won) yield return Fade(0);
@@ -455,6 +459,7 @@ namespace MiSoNyeo
         IEnumerator PlayFinisher()
         {
             turnGuide.text = "피니시";
+            sound.PlayMusic(Bgm.Finisher);
             ShowUniqueExpression();
             yield return Animate(moveTime, t => fullScreen.transform.localScale = Vector3.one * Mathf.Lerp(0.3f, 1, t));
             sound.Play(Sfx.FinisherCutIn);
@@ -530,6 +535,7 @@ namespace MiSoNyeo
             yield return Fade(1);
             battleUI.SetActive(false);
             // 암전 속에서 왕관을 쓰고, 폭발과 함께 왕좌가 드러난다.
+            sound.PlayMusic(Bgm.Ending);
             sound.Play(Sfx.Crown);
             yield return new WaitForSeconds(closeUpTime);
             fullScreen.Show(endingSprite, "엔딩\n새로운 천하제일미의 탄생");
