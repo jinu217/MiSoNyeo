@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -103,6 +104,14 @@ namespace MiSoNyeo
         public void PlayPlayerVoice(AudioClip clip) => PlayVoice(playerVoice, clip);
 
         public void PlayEnemyVoice(AudioClip clip) => PlayVoice(enemyVoice, clip);
+
+        /// <summary>지금 나오는 적 음성이 끝나면 이어서 재생한다. 그 전에 다른 음성으로 바뀌면 재생하지 않는다.</summary>
+        public IEnumerator PlayEnemyVoiceNext(AudioClip clip)
+        {
+            var current = enemyVoice.clip;
+            while (enemyVoice.isPlaying && enemyVoice.clip == current) yield return null;
+            if (enemyVoice.clip == current) PlayEnemyVoice(clip);
+        }
 
         public void StopVoices()
         {

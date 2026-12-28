@@ -268,8 +268,11 @@ namespace MiSoNyeo
                 {
                     ShowTurn(number, "상성 판정");
                     yield return ShowJudgement(turn);
-                    sound.PlayEnemyVoice(config.tutorial.correctVoice);
+                    // 피격 음성이 정답 음성에 잘리지 않게 하고, 정답 대사를 넘기면 기다리던 음성은 취소한다.
+                    var voice = sound.PlayEnemyVoiceNext(config.tutorial.correctVoice);
+                    StartCoroutine(voice);
                     yield return Talk(config.tutorial.correctLine, null);
+                    StopCoroutine(voice);
                     yield break;
                 }
                 ShowTurn(number, "");
