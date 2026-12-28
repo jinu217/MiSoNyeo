@@ -28,7 +28,7 @@ namespace MiSoNyeo
         PointerEventData pointerData;
         Selectable hovered;
 
-        /// <summary>연출 중이라 입력을 받지 않는 상태</summary>
+        /// <summary>연출 중이라 입력을 받지 않는 상태. 음량 설정은 연출 중에도 쓸 수 있다.</summary>
         public bool Locked { get; set; }
 
         void OnEnable() => Cursor.visible = false;
@@ -44,10 +44,11 @@ namespace MiSoNyeo
             // Screen Space - Overlay 캔버스라 화면 좌표를 그대로 쓴다.
             var position = mouse.position.ReadValue();
             quill.transform.position = position;
-            var button = Locked ? null : FindSelectable(position);
+            var button = FindSelectable(position);
+            if (Locked && button && !button.GetComponentInParent<VolumePanel>()) button = null;
             if (button && button != hovered) sound.Play(Sfx.ButtonHover);
             hovered = button;
-            quill.sprite = Locked ? lockedSprite : button ? hoverSprite : normalSprite;
+            quill.sprite = button ? hoverSprite : Locked ? lockedSprite : normalSprite;
             if (mouse.leftButton.wasPressedThisFrame) StartCoroutine(ShowSigil(position));
         }
 

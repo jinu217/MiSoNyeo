@@ -36,7 +36,7 @@
 - `SplitSpark`가 분할 화면에서 대치하는 동안 분할선의 스파크를 그린다. 켜고 끄는 시점은 `BattleScreen`이 정한다.
 - `GlassShatter`가 피니시에서 적의 필살기 표정에 금을 내고 조각으로 깨뜨리며, `FocusLines`가 집중선을 그린다. 둘 다 이미지 파일 없이 코드로 그린다.
 - `QuillPointer`가 마우스 커서와 클릭 효과를 표시한다. 커서의 입력 잠금 상태는 `BattleScreen`이 정한다.
-- `VolumePanel`이 음량 설정 창을 표시한다. 음성과 배경음악의 음량은 `VolumeSettings`에 저장하고 `SoundPlayer`가 씬마다 적용한다.
+- `VolumePanel`이 스피커 버튼과 음량 설정 창을 표시한다. 두 씬 모두 `Assets/Prefabs/Volume.prefab`을 쓰므로 위치와 모양은 프리팹에서 고친다. 음성과 배경음악의 음량은 `VolumeSettings`에 저장하고 `SoundPlayer`가 씬마다 적용한다.
 - 효과음은 `SoundPlayer.Play(Sfx)`로 재생한다. `Sfx` 값은 기획서의 SFX 번호와 같다.
 - 음성은 캐릭터 데이터 에셋의 음성 칸에 넣고 `SoundPlayer.PlayPlayerVoice`, `PlayEnemyVoice`로 재생한다. 비어 있는 칸은 소리 없이 넘어간다.
 - 캐릭터와 배경 이미지는 `ImageSlot`으로 표시한다. 데이터 에셋의 이미지 칸이 비어 있으면 임시 이미지와 이름표가 나오고, 채우면 자리에 맞춰 표시된다. 자리에 맞춰 잘릴 때 얼굴이 보이도록 캐릭터 스프라이트의 기준점(pivot)은 얼굴에 둔다.
@@ -47,6 +47,7 @@
 - `Assets/Art/Backgrounds/`, `Characters/`, `UI/`: 배경, 캐릭터, UI 이미지
 - `Assets/expression_battle_sfx_pack/`: 효과음
 - `Assets/voice_sfx_pack/`: 캐릭터 음성. 파일 이름은 기획서의 VOICE 번호와 같다
+- `Assets/Prefabs/`: 여러 씬이 함께 쓰는 UI
 - `Assets/Scripts/Data/`, `Battle/`, `UI/`: 데이터 클래스, 로직, 화면
 - `Assets/Tests/EditMode/`: 로직 테스트
 - 어셈블리 정의는 `Assets/Scripts/`와 `Assets/Tests/EditMode/`에 하나씩 둔다.

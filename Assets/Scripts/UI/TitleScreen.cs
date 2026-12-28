@@ -13,8 +13,6 @@ namespace MiSoNyeo
         [SerializeField] Button startButton;
         [SerializeField] Button continueButton;
         [SerializeField] Button quitButton;
-        [SerializeField] Button volumeButton;
-        [SerializeField] VolumePanel volumePanel;
         [Tooltip("화면 전체를 덮는 검은 이미지")]
         [SerializeField] Image fade;
         [SerializeField] float fadeTime = 0.5f;
@@ -22,16 +20,10 @@ namespace MiSoNyeo
         void Awake()
         {
             continueButton.interactable = StageProgress.HasSave;
-            volumePanel.Refresh();
 
             startButton.onClick.AddListener(() => StartCoroutine(EnterBattle(true)));
             continueButton.onClick.AddListener(() => StartCoroutine(EnterBattle(false)));
             quitButton.onClick.AddListener(Quit);
-            volumeButton.onClick.AddListener(() =>
-            {
-                sound.Play(Sfx.ButtonSelect);
-                volumePanel.gameObject.SetActive(true);
-            });
         }
 
         IEnumerator EnterBattle(bool startOver)

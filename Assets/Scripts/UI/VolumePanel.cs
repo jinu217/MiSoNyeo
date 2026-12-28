@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace MiSoNyeo
 {
-    /// <summary>음량 설정 창. 바꾼 값은 바로 적용하고 창을 닫을 때 저장한다.</summary>
+    /// <summary>모든 씬에서 같은 자리에 있는 스피커 버튼과 음량 설정 창. 바꾼 값은 바로 적용하고 창을 닫을 때 저장한다.</summary>
     public class VolumePanel : MonoBehaviour
     {
         [Serializable]
@@ -19,11 +19,14 @@ namespace MiSoNyeo
         }
 
         [SerializeField] SoundPlayer sound;
+        [SerializeField] Button openButton;
+        [Tooltip("스피커 버튼을 누르면 켜지는 설정 창")]
+        [SerializeField] GameObject panel;
         [Tooltip("VolumeChannel 순서")]
         [SerializeField] Row[] rows;
         [SerializeField] Button closeButton;
 
-        [Header("타이틀의 스피커 버튼")]
+        [Header("스피커 버튼 그림")]
         [SerializeField] Image speaker;
         [SerializeField] Sprite speakerOn;
         [Tooltip("모든 채널을 음소거했을 때")]
@@ -48,17 +51,22 @@ namespace MiSoNyeo
                     Refresh();
                 });
             }
+            openButton.onClick.AddListener(() =>
+            {
+                sound.Play(Sfx.ButtonSelect);
+                panel.SetActive(true);
+            });
             closeButton.onClick.AddListener(() =>
             {
                 sound.Play(Sfx.Back);
-                gameObject.SetActive(false);
+                panel.SetActive(false);
+                PlayerPrefs.Save();
             });
+            Refresh();
         }
 
-        void OnDisable() => PlayerPrefs.Save();
-
         /// <summary>저장된 설정을 소리와 화면에 적용한다.</summary>
-        public void Refresh()
+        void Refresh()
         {
             sound.ApplyVolume();
             for (var i = 0; i < rows.Length; i++)
