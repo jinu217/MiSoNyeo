@@ -35,7 +35,15 @@ namespace MiSoNyeo
         [SerializeField] ImageSlot enemyFace;
         [SerializeField] ImageSlot playerFace;
         [SerializeField] Transform splitLine;
+        [SerializeField] SplitSpark splitSpark;
         [SerializeField] float splitPush = 4.4f;
+        [Tooltip("대치하는 동안 분할선이 떨리는 폭")]
+        [SerializeField] float splitTremble = 0.06f;
+        [Tooltip("무승부에서 분할선이 흔들리는 폭")]
+        [SerializeField] float drawSwing = 0.6f;
+        [SerializeField] float shakeSize = 0.25f;
+        [Tooltip("진 쪽 얼굴이 뒤로 밀리는 거리")]
+        [SerializeField] float recoil = 0.6f;
         [Tooltip("분할 화면 위에 표시하는 표정 이름과 결과판 전체")]
         [SerializeField] GameObject splitUI;
         [SerializeField] TMP_Text enemyChoiceText;
@@ -86,9 +94,18 @@ namespace MiSoNyeo
         [Header("장면 전환")]
         [Tooltip("화면 전체를 덮는 검은 이미지")]
         [SerializeField] Image fade;
+        [Tooltip("판정 순간 섬광의 세기")]
+        [SerializeField, Range(0, 1)] float flashAlpha = 0.7f;
 
         [Header("연출 시간(초)")]
-        [SerializeField] float revealTime = 0.7f;
+        [Tooltip("일반 턴: 얼굴 등장 → 대치 → 히트 스톱 → 분할선 이동 → 결과. 합해서 1~2초가 되게 한다.")]
+        [SerializeField] float slideTime = 0.15f;
+        [SerializeField] float clashTime = 0.5f;
+        [SerializeField] float hitStopTime = 0.08f;
+        [SerializeField] float pushTime = 0.12f;
+        [SerializeField] float drawSwingTime = 0.3f;
+        [SerializeField] float shakeTime = 0.3f;
+        [SerializeField] float resultTime = 0.7f;
         [SerializeField] float moveTime = 0.3f;
         [SerializeField] float closeUpTime = 1f;
         [SerializeField] float fadeTime = 0.5f;
@@ -312,33 +329,89 @@ namespace MiSoNyeo
             enemyChoiceText.text = ExpressionNames[(int)turn.enemy];
             playerChoiceText.text = ExpressionNames[(int)turn.player];
             resultText.text = turn.outcome == Outcome.Win ? "우세" : turn.outcome == Outcome.Lose ? "열세" : "무승부";
-            MoveSplitLine(0);
-            split.SetActive(true);
             resultPlaque.SetActive(false);
-            splitUI.SetActive(true);
+            split.SetActive(true);
             sound.Play(Sfx.FaceReveal);
             sound.PlayPlayerVoice(Player.revealVoice);
-            yield return new WaitForSeconds(revealTime);
 
-            // 중앙선이 진 쪽으로 밀린다.
-            sound.Play(turn.outcome == Outcome.Draw ? Sfx.Draw : Sfx.ResultImpact);
-            var target = turn.outcome == Outcome.Win ? -splitPush : turn.outcome == Outcome.Lose ? splitPush : 0;
-            yield return Animate(moveTime, t => MoveSplitLine(Mathf.Lerp(0, target, t)));
-            if (turn.outcome != Outcome.Draw)
+            // 양쪽 얼굴이 화면 밖에서 들어와 가운데에서 맞붙는다.
+            yield return Animate(slideTime, t =>
             {
+                MoveSplitLine(0);
+                var outside = Vector3.right * (screenSize.x / 2 * (1 - t));
+                enemyFace.transform.localPosition -= outside;
+                playerFace.transform.localPosition += outside;
+            });
+            splitUI.SetActive(true);
+            splitSpark.gameObject.SetActive(true);
+            yield return Animate(clashTime, _ => MoveSplitLine(UnityEngine.Random.Range(-splitTremble, splitTremble)));
+
+            // 판정 순간에 멈추고 섬광을 터뜨린다.
+            splitSpark.enabled = false;
+            ShowFlash(1);
+            yield return new WaitForSeconds(hitStopTime);
+            splitSpark.enabled = true;
+
+            if (turn.outcome == Outcome.Draw)
+            {
+                sound.Play(Sfx.Draw);
+                yield return Animate(drawSwingTime, t =>
+                {
+                    ShowFlash(1 - t);
+                    MoveSplitLine(drawSwing * Mathf.Sin(t * Mathf.PI * 4) * (1 - t));
+                });
+                splitSpark.gameObject.SetActive(false);
+                resultPlaque.SetActive(true);
+                yield return new WaitForSeconds(resultTime);
+            }
+            else
+            {
+                // 중앙선이 진 쪽으로 밀린다.
                 var won = turn.outcome == Outcome.Win;
+                var side = won ? -1 : 1;
+                sound.Play(Sfx.ResultImpact);
+                yield return Animate(pushTime, t =>
+                {
+                    ShowFlash(1 - t);
+                    MoveSplitLine(side * splitPush * (1 - (1 - t) * (1 - t)));
+                });
+                splitSpark.gameObject.SetActive(false);
+
                 sound.Play(won ? Sfx.EnemyHit : Sfx.PlayerHit);
                 sound.PlayPlayerVoice(won ? Player.turnWinVoice : Player.hitVoice);
                 sound.PlayEnemyVoice(won ? Enemy.hitVoice : Enemy.turnWinVoice);
                 ShowDamage();
                 // 튜토리얼에는 필살기 대결이 없다.
                 if (Battle.Phase == BattlePhase.Finisher && tutorial == null) sound.Play(Sfx.FinisherStart);
+                resultPlaque.SetActive(true);
+                yield return PlayHit(won ? enemyFace : playerFace, side, won ? enemyPips[Battle.EnemyHp] : playerPips[Battle.PlayerHp]);
             }
-            resultPlaque.SetActive(true);
-            yield return new WaitForSeconds(revealTime);
             split.SetActive(false);
             splitUI.SetActive(false);
             turnGuide.text = "";
+        }
+
+        /// <summary>화면이 흔들리고 진 쪽 얼굴이 밀렸다 돌아오며, 방금 줄어든 체력 칸이 깜빡인다.</summary>
+        IEnumerator PlayHit(ImageSlot loser, int side, Image lostPip)
+        {
+            var home = view.transform.position;
+            var zoom = view.orthographicSize;
+            yield return Animate(resultTime, t =>
+            {
+                var power = Mathf.Max(0, 1 - t * resultTime / shakeTime);
+                view.transform.position = home + (Vector3)(UnityEngine.Random.insideUnitCircle * (shakeSize * power));
+                // 흔들리는 만큼 당겨서 화면 밖이 보이지 않게 한다.
+                view.orthographicSize = zoom - shakeSize * power;
+                loser.Nudge(side * recoil * power);
+                lostPip.color = t < 1 && (int)(t * 6) % 2 == 0 ? Color.white : EmptyPip;
+            });
+        }
+
+        /// <summary>화면 전환용 이미지를 하얗게 켠다. 0이면 끈다.</summary>
+        void ShowFlash(float strength)
+        {
+            fade.color = new Color(1, 1, 1, strength * flashAlpha);
+            fade.gameObject.SetActive(strength > 0);
         }
 
         IEnumerator PlayFinisher()

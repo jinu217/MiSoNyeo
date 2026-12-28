@@ -29,6 +29,14 @@ namespace MiSoNyeo
 
         public void Hide() => gameObject.SetActive(false);
 
+        /// <summary>자리는 그대로 두고 이미지만 옆으로 민다. 민 쪽 반대편에 빈틈이 생기지 않게 그만큼 키운다.</summary>
+        public void Nudge(float x)
+        {
+            Resize(size);
+            image.transform.localScale *= 1 + 2 * Mathf.Abs(x) / size.x;
+            image.transform.localPosition = label.transform.localPosition = new Vector3(x, 0);
+        }
+
         public void Resize(Vector2 newSize)
         {
             size = newSize;

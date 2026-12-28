@@ -52,13 +52,35 @@ namespace MiSoNyeo.Tests
             Assert.That((Vector2)image.transform.localScale, Is.EqualTo(Vector2.one * expectedScale));
         }
 
+        // 피격으로 얼굴이 밀려도 자리에 빈틈이 보이지 않아야 한다.
+        [TestCase(-0.6f)]
+        [TestCase(0.6f)]
+        public void Nudge_KeepsSlotCoveredAndReturns(float x)
+        {
+            var slot = FindSlot("EnemyFace");
+            var image = slot.GetComponentInChildren<SpriteRenderer>(true);
+            slot.Resize(new Vector2(5.2f, 10.8f));
+            slot.Show(sprite, "넣을 이미지");
+            var bounds = image.bounds;
+            var area = new Bounds(slot.transform.position, new Vector3(5.2f, 10.8f));
+
+            slot.Nudge(x);
+
+            Assert.That(image.bounds.center.x, Is.EqualTo(area.center.x + x).Within(0.001f));
+            Assert.That(image.bounds.min.x, Is.LessThanOrEqualTo(area.min.x + 0.001f));
+            Assert.That(image.bounds.max.x, Is.GreaterThanOrEqualTo(area.max.x - 0.001f));
+
+            slot.Nudge(0);
+            Assert.That(image.bounds, Is.EqualTo(bounds));
+        }
+
         [Test]
         public void BattleScreen_HasAllReferences()
         {
             foreach (var root in scene.GetRootGameObjects())
             foreach (var component in root.GetComponentsInChildren<MonoBehaviour>(true))
             {
-                if (component is not (BattleScreen or ImageSlot or QuillPointer or SoundPlayer)) continue;
+                if (component is not (BattleScreen or ImageSlot or QuillPointer or SoundPlayer or SplitSpark)) continue;
 
                 var property = new SerializedObject(component).GetIterator();
                 while (property.NextVisible(true))
