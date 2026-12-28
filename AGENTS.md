@@ -24,6 +24,7 @@
 | `EnemyAI` | 선택 기록을 보고 표정 선택 |
 | `Tutorial` | 프롤로그 연습 대결. 이기는 표정만 `Battle`에 전달 |
 | `StageProgress` | 다음 스테이지, 재도전, 자동 저장, 최종 이벤트 진입 |
+| `VolumeSettings` | 음성·배경음악의 음량과 음소거 저장 |
 
 현재 체력, 턴 상태, 선택 기록은 이 객체들의 인스턴스 필드에 둔다. Play Mode 도메인 리로드가 꺼져 있어 static 값과 ScriptableObject에 쓴 값은 다음 실행까지 남는다.
 
@@ -35,6 +36,7 @@
 - `SplitSpark`가 분할 화면에서 대치하는 동안 분할선의 스파크를 그린다. 켜고 끄는 시점은 `BattleScreen`이 정한다.
 - `GlassShatter`가 피니시에서 적의 필살기 표정에 금을 내고 조각으로 깨뜨리며, `FocusLines`가 집중선을 그린다. 둘 다 이미지 파일 없이 코드로 그린다.
 - `QuillPointer`가 마우스 커서와 클릭 효과를 표시한다. 커서의 입력 잠금 상태는 `BattleScreen`이 정한다.
+- `VolumePanel`이 음량 설정 창을 표시한다. 음성과 배경음악의 음량은 `VolumeSettings`에 저장하고 `SoundPlayer`가 씬마다 적용한다.
 - 효과음은 `SoundPlayer.Play(Sfx)`로 재생한다. `Sfx` 값은 기획서의 SFX 번호와 같다.
 - 음성은 캐릭터 데이터 에셋의 음성 칸에 넣고 `SoundPlayer.PlayPlayerVoice`, `PlayEnemyVoice`로 재생한다. 비어 있는 칸은 소리 없이 넘어간다.
 - 캐릭터와 배경 이미지는 `ImageSlot`으로 표시한다. 데이터 에셋의 이미지 칸이 비어 있으면 임시 이미지와 이름표가 나오고, 채우면 자리에 맞춰 표시된다. 자리에 맞춰 잘릴 때 얼굴이 보이도록 캐릭터 스프라이트의 기준점(pivot)은 얼굴에 둔다.

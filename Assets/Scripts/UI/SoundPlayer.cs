@@ -49,7 +49,19 @@ namespace MiSoNyeo
         [Tooltip("같은 음성을 다시 재생하기까지의 최소 간격(초)")]
         [SerializeField] float voiceInterval = 5f;
 
+        [Tooltip("배경음악. 음원은 아직 없다.")]
+        [SerializeField] AudioSource music;
+
         readonly Dictionary<AudioClip, float> voiceTimes = new();
+
+        void Awake() => ApplyVolume();
+
+        /// <summary>음량 설정을 음성과 배경음악에 적용한다. 효과음은 설정 대상이 아니다.</summary>
+        public void ApplyVolume()
+        {
+            playerVoice.volume = enemyVoice.volume = VolumeSettings.GetVolume(VolumeChannel.Voice);
+            music.volume = VolumeSettings.GetVolume(VolumeChannel.Music);
+        }
 
         public void Play(Sfx sfx) => source.PlayOneShot(clips[(int)sfx - 1]);
 
