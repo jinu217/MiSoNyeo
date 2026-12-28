@@ -71,7 +71,7 @@ namespace MiSoNyeo
         [SerializeField] TMP_Text dialogueLine;
 
         [Header("버튼")]
-        [Tooltip("표정 버튼 전체. 표정을 고를 때만 보인다.")]
+        [Tooltip("표정 버튼과 상성표 전체. 표정을 고를 때만 보인다.")]
         [SerializeField] GameObject expressionPanel;
         [Tooltip("미소, 분노, 냉소, 울상, 무표정 순서")]
         [SerializeField] Button[] expressionButtons;
