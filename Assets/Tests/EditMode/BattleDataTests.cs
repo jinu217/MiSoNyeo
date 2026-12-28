@@ -40,6 +40,18 @@ namespace MiSoNyeo.Tests
                 Is.EqualTo(new[] { "광소 3 LWDLW", "격노 4 WDWLL", "조소 4 DLWWL", "절망 5 WLLWD", "군림 6 LWLDW" }));
         }
 
+        [Test]
+        public void Tendencies_MatchDesign()
+        {
+            Assert.That(config.stages.Take(4).Select(e => (e.tendency, e.tendencyChance)), Is.EqualTo(new[]
+            {
+                (AiTendency.RepeatAfterWin, 0.5f),
+                (AiTendency.ChangeAfterLoss, 0.6f),
+                (AiTendency.CounterLastExpression, 0.65f),
+                (AiTendency.AvoidRecentLosses, 0.7f),
+            }));
+        }
+
         static string Results(Matchup matchup) =>
             string.Concat(Enumerable.Range(0, 5).Select(i => "LDW"[(int)ExpressionJudge.Judge(matchup, (Expression)i)]));
     }

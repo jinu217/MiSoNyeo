@@ -82,8 +82,8 @@ namespace MiSoNyeo.Tests
         {
             var battle = new Battle(config, enemy, turns => turns.Count == 0 ? Expression.Anger : Expression.Cry);
 
-            Assert.That(battle.PlayTurn(Expression.Anger).enemy, Is.EqualTo(Expression.Anger));
-            Assert.That(battle.PlayTurn(Expression.Cry).enemy, Is.EqualTo(Expression.Cry));
+            Assert.That(battle.PlayTurn(Expression.Smile).enemy, Is.EqualTo(Expression.Anger));
+            Assert.That(battle.PlayTurn(Expression.Smile).enemy, Is.EqualTo(Expression.Cry));
         }
 
         // 고유 표정은 분노에 이기고 미소에 지며, 냉소와 무승부다.

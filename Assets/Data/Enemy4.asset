@@ -25,3 +25,5 @@ MonoBehaviour:
   uniqueMatchup:
     winsAgainst: 0000000003000000i
     losesTo: 0100000002000000i
+  tendency: 4
+  tendencyChance: 0.7
