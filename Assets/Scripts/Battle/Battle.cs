@@ -7,6 +7,7 @@ namespace MiSoNyeo
     {
         Normal,
         Finisher,
+        Won,
         Lost,
     }
 
@@ -29,6 +30,7 @@ namespace MiSoNyeo
     public class Battle
     {
         readonly BattleConfig config;
+        readonly EnemyData enemy;
         readonly Func<IReadOnlyList<Turn>, Expression> chooseEnemyExpression;
         readonly List<Turn> turns = new();
         Expression enemyChoice;
@@ -41,6 +43,7 @@ namespace MiSoNyeo
         public Battle(BattleConfig config, EnemyData enemy, Func<IReadOnlyList<Turn>, Expression> chooseEnemyExpression)
         {
             this.config = config;
+            this.enemy = enemy;
             this.chooseEnemyExpression = chooseEnemyExpression;
             PlayerHp = config.player.maxHp;
             EnemyHp = enemy.maxHp;
@@ -63,6 +66,25 @@ namespace MiSoNyeo
             else enemyChoice = chooseEnemyExpression(turns);
 
             return turn;
+        }
+
+        /// <summary>필살기 대결 한 번. 플레이어 기준 결과를 돌려주며 Win이 카운터 성공이다.</summary>
+        public Outcome PlayFinisher(Expression player)
+        {
+            if (Phase != BattlePhase.Finisher) throw new InvalidOperationException($"필살기 대결을 진행할 수 없는 상태: {Phase}");
+
+            switch (ExpressionJudge.Judge(enemy.uniqueMatchup, player))
+            {
+                case Outcome.Lose:
+                    Phase = BattlePhase.Won;
+                    return Outcome.Win;
+                case Outcome.Win:
+                    PlayerHp = Math.Max(0, PlayerHp - config.uniqueDamage);
+                    if (PlayerHp == 0) Phase = BattlePhase.Lost;
+                    return Outcome.Lose;
+                default:
+                    return Outcome.Draw;
+            }
         }
     }
 }

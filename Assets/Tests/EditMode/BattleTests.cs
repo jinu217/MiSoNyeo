@@ -76,5 +76,55 @@ namespace MiSoNyeo.Tests
             battle.PlayTurn(Expression.Smile);
             Assert.That(seenTurnCounts, Is.EqualTo(new[] { 0, 1 }), "일반 전투가 끝나면 더 고르지 않는다");
         }
+
+        // 고유 표정은 분노에 이기고 미소에 지며, 냉소와 무승부다.
+        Battle StartFinisher(int playerHp)
+        {
+            config.player.maxHp = playerHp;
+            enemy.maxHp = 1;
+            enemy.uniqueMatchup = new Matchup { winsAgainst = new[] { Expression.Anger }, losesTo = new[] { Expression.Smile } };
+            var battle = new Battle(config, enemy, _ => Expression.Anger);
+            battle.PlayTurn(Expression.Smile);
+            return battle;
+        }
+
+        [Test]
+        public void PlayFinisher_Counter_WinsImmediately()
+        {
+            var battle = StartFinisher(3);
+
+            Assert.That(battle.PlayFinisher(Expression.Smile), Is.EqualTo(Outcome.Win));
+            Assert.That((battle.Phase, battle.PlayerHp), Is.EqualTo((BattlePhase.Won, 3)));
+            Assert.Throws<InvalidOperationException>(() => battle.PlayFinisher(Expression.Smile));
+        }
+
+        [Test]
+        public void PlayFinisher_Draw_RetriesWithoutDamage()
+        {
+            var battle = StartFinisher(3);
+
+            Assert.That(battle.PlayFinisher(Expression.Sneer), Is.EqualTo(Outcome.Draw));
+            Assert.That((battle.Phase, battle.PlayerHp, battle.EnemyHp), Is.EqualTo((BattlePhase.Finisher, 3, 0)));
+        }
+
+        [Test]
+        public void PlayFinisher_Fail_DealsTwoAndRetriesUntilPlayerFalls()
+        {
+            var battle = StartFinisher(3);
+
+            Assert.That(battle.PlayFinisher(Expression.Anger), Is.EqualTo(Outcome.Lose));
+            Assert.That((battle.Phase, battle.PlayerHp, battle.EnemyHp), Is.EqualTo((BattlePhase.Finisher, 1, 0)));
+
+            battle.PlayFinisher(Expression.Anger);
+            Assert.That((battle.Phase, battle.PlayerHp), Is.EqualTo((BattlePhase.Lost, 0)));
+        }
+
+        [Test]
+        public void PlayFinisher_IsRejectedDuringNormalPhase()
+        {
+            var battle = new Battle(config, enemy, _ => Expression.Anger);
+
+            Assert.Throws<InvalidOperationException>(() => battle.PlayFinisher(Expression.Smile));
+        }
     }
 }
