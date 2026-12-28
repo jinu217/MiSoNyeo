@@ -1,0 +1,94 @@
+using NUnit.Framework;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace MiSoNyeo.Tests
+{
+    public class ImageSlotTests
+    {
+        Scene scene;
+        Texture2D texture;
+        Sprite sprite;
+
+        [SetUp]
+        public void SetUp()
+        {
+            scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Battle.unity");
+            // 가로 4, 세로 2 크기의 이미지
+            texture = new Texture2D(400, 200);
+            sprite = Sprite.Create(texture, new Rect(0, 0, 400, 200), Vector2.one / 2, 100);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            EditorSceneManager.ClosePreviewScene(scene);
+            Object.DestroyImmediate(sprite);
+            Object.DestroyImmediate(texture);
+        }
+
+        // 대치 이미지는 전체가 보이게, 배경은 자리를 꽉 채우게 맞춘다.
+        [TestCase("EnemyStanding", 1f)]
+        [TestCase("Background", 2f)]
+        public void Show_ReplacesPlaceholderAndKeepsAspect(string slotName, float expectedScale)
+        {
+            var slot = FindSlot(slotName);
+            var image = slot.GetComponentInChildren<SpriteRenderer>(true);
+            var label = slot.GetComponentInChildren<TMP_Text>(true);
+            slot.Resize(new Vector2(4, 4));
+
+            slot.Show(null, "넣을 이미지");
+            Assert.That((label.enabled, label.text), Is.EqualTo((true, "넣을 이미지")));
+            Assert.That((Vector2)image.bounds.size, Is.EqualTo(new Vector2(4, 4)), "임시 이미지는 자리 전체를 표시한다");
+
+            slot.Show(sprite, "넣을 이미지");
+            Assert.That(label.enabled, Is.False);
+            Assert.That(image.sprite, Is.EqualTo(sprite));
+            Assert.That((Vector2)image.transform.localScale, Is.EqualTo(Vector2.one * expectedScale));
+        }
+
+        [Test]
+        public void BattleScreen_HasAllReferences()
+        {
+            foreach (var root in scene.GetRootGameObjects())
+            foreach (var component in root.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (component is not (BattleScreen or ImageSlot)) continue;
+
+                var property = new SerializedObject(component).GetIterator();
+                while (property.NextVisible(true))
+                {
+                    // 이미지 칸은 비워 두면 임시로 표시되고, 마스크는 분할 화면에서만 쓴다.
+                    if (property.propertyType != SerializedPropertyType.ObjectReference || property.name is "endingSprite") continue;
+                    if (property.name == "mask" && component.name is not ("EnemyFace" or "PlayerFace")) continue;
+                    Assert.That(property.objectReferenceValue, Is.Not.Null, $"{component.name}.{property.propertyPath}");
+                }
+            }
+        }
+
+        [Test]
+        public void ExpressionButtons_AreInExpressionOrder()
+        {
+            BattleScreen screen = null;
+            foreach (var root in scene.GetRootGameObjects())
+                if (!screen) screen = root.GetComponentInChildren<BattleScreen>(true);
+            var buttons = new SerializedObject(screen).FindProperty("expressionButtons");
+            var labels = new string[buttons.arraySize];
+            for (var i = 0; i < labels.Length; i++)
+                labels[i] = ((Component)buttons.GetArrayElementAtIndex(i).objectReferenceValue).GetComponentInChildren<TMP_Text>(true).text;
+
+            Assert.That(labels, Is.EqualTo(new[] { "미소", "분노", "냉소", "울상", "무표정" }));
+        }
+
+        ImageSlot FindSlot(string slotName)
+        {
+            foreach (var root in scene.GetRootGameObjects())
+            foreach (var slot in root.GetComponentsInChildren<ImageSlot>(true))
+                if (slot.name == slotName) return slot;
+            throw new AssertionException($"{slotName} 없음");
+        }
+    }
+}

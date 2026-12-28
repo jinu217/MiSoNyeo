@@ -3,6 +3,7 @@
     "rootNamespace": "MiSoNyeo.Tests",
     "references": [
         "MiSoNyeo",
+        "Unity.TextMeshPro",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
