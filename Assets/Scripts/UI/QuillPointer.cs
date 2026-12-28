@@ -1,0 +1,76 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace MiSoNyeo
+{
+    /// <summary>마우스 커서를 깃펜으로 바꾸고, 클릭한 자리에 원형 문양을 띄운다.</summary>
+    public class QuillPointer : MonoBehaviour
+    {
+        [SerializeField] Image quill;
+        [SerializeField] Sprite normalSprite;
+        [SerializeField] Sprite hoverSprite;
+        [SerializeField] Sprite lockedSprite;
+        [Tooltip("화면 전체를 덮는 대화창 버튼. 버튼 위로 치지 않는다.")]
+        [SerializeField] Button dialogue;
+
+        [Header("클릭 문양")]
+        [Tooltip("꺼 둔 원본. 클릭할 때마다 복제한다.")]
+        [SerializeField] Image sigil;
+        [SerializeField] float sigilTime = 0.5f;
+        [SerializeField] float sigilAngle = 180f;
+
+        readonly List<RaycastResult> hits = new();
+        PointerEventData pointerData;
+
+        /// <summary>연출 중이라 입력을 받지 않는 상태</summary>
+        public bool Locked { get; set; }
+
+        void OnEnable() => Cursor.visible = false;
+
+        void OnDisable() => Cursor.visible = true;
+
+        void Update()
+        {
+            var mouse = Mouse.current;
+            quill.enabled = mouse != null;
+            if (mouse == null) return;
+
+            // Screen Space - Overlay 캔버스라 화면 좌표를 그대로 쓴다.
+            var position = mouse.position.ReadValue();
+            quill.transform.position = position;
+            quill.sprite = Locked ? lockedSprite : IsOverButton(position) ? hoverSprite : normalSprite;
+            if (mouse.leftButton.wasPressedThisFrame) StartCoroutine(ShowSigil(position));
+        }
+
+        bool IsOverButton(Vector2 position)
+        {
+            pointerData ??= new PointerEventData(EventSystem.current);
+            pointerData.position = position;
+            EventSystem.current.RaycastAll(pointerData, hits);
+            if (hits.Count == 0) return false;
+
+            var button = hits[0].gameObject.GetComponentInParent<Button>();
+            return button && button != dialogue;
+        }
+
+        IEnumerator ShowSigil(Vector2 position)
+        {
+            var image = Instantiate(sigil, position, Quaternion.identity, sigil.transform.parent);
+            image.transform.localScale = Vector3.zero;
+            image.gameObject.SetActive(true);
+            for (var time = 0f; time < sigilTime; time += Time.deltaTime)
+            {
+                var t = time / sigilTime;
+                image.transform.localScale = Vector3.one * (1 - (1 - t) * (1 - t));
+                image.transform.localRotation = Quaternion.Euler(0, 0, -sigilAngle * t);
+                image.color = new Color(1, 1, 1, 1 - t * t * t);
+                yield return null;
+            }
+            Destroy(image.gameObject);
+        }
+    }
+}

@@ -14,6 +14,7 @@ namespace MiSoNyeo
         static readonly Color EmptyPip = new(0.45f, 0.42f, 0.7f);
 
         [SerializeField] BattleConfig config;
+        [SerializeField] QuillPointer pointer;
 
         [Header("타이틀")]
         [SerializeField] ImageSlot title;
@@ -280,7 +281,9 @@ namespace MiSoNyeo
         IEnumerator WaitForClick()
         {
             clicked = false;
+            pointer.Locked = false;
             while (!clicked) yield return null;
+            pointer.Locked = true;
         }
 
         static IEnumerator Animate(float duration, Action<float> apply)

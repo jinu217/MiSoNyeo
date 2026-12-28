@@ -57,7 +57,7 @@ namespace MiSoNyeo.Tests
             foreach (var root in scene.GetRootGameObjects())
             foreach (var component in root.GetComponentsInChildren<MonoBehaviour>(true))
             {
-                if (component is not (BattleScreen or ImageSlot)) continue;
+                if (component is not (BattleScreen or ImageSlot or QuillPointer)) continue;
 
                 var property = new SerializedObject(component).GetIterator();
                 while (property.NextVisible(true))

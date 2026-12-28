@@ -30,6 +30,7 @@
 - 전투 씬 1개를 쓰고 스테이지가 바뀌면 `EnemyData`만 교체한다.
 - UI는 모두 Canvas(uGUI, TextMesh Pro)로 만든다. 캐릭터와 배경은 SpriteRenderer를 쓴다.
 - `BattleScreen`이 버튼 입력을 `Battle`에 전달하고 결과를 표시한다.
+- `QuillPointer`가 마우스 커서와 클릭 효과를 표시한다. 커서의 입력 잠금 상태는 `BattleScreen`이 정한다.
 - 캐릭터와 배경 이미지는 `ImageSlot`으로 표시한다. 데이터 에셋의 이미지 칸이 비어 있으면 임시 이미지와 이름표가 나오고, 채우면 자리에 맞춰 표시된다.
 
 ### 폴더
