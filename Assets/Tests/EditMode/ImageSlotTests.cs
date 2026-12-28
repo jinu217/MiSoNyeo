@@ -62,7 +62,7 @@ namespace MiSoNyeo.Tests
                 while (property.NextVisible(true))
                 {
                     // 이미지 칸은 비워 두면 임시로 표시되고, 마스크는 분할 화면에서만 쓴다.
-                    if (property.propertyType != SerializedPropertyType.ObjectReference || property.name is "endingSprite") continue;
+                    if (property.propertyType != SerializedPropertyType.ObjectReference || property.name is "titleSprite" or "endingSprite") continue;
                     if (property.name == "mask" && component.name is not ("EnemyFace" or "PlayerFace")) continue;
                     Assert.That(property.objectReferenceValue, Is.Not.Null, $"{component.name}.{property.propertyPath}");
                 }

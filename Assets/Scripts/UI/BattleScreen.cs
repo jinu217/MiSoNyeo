@@ -14,6 +14,13 @@ namespace MiSoNyeo
 
         [SerializeField] BattleConfig config;
 
+        [Header("타이틀")]
+        [SerializeField] ImageSlot title;
+        [SerializeField] Sprite titleSprite;
+        [SerializeField] Button startButton;
+        [Tooltip("체력, 대사, 전투 버튼 전체. 타이틀에서는 숨긴다.")]
+        [SerializeField] GameObject battleUI;
+
         [Header("기본 대치")]
         [SerializeField] ImageSlot background;
         [SerializeField] ImageSlot enemyStanding;
@@ -70,6 +77,7 @@ namespace MiSoNyeo
         {
             var view = Camera.main;
             screenSize = new Vector2(view.aspect, 1) * (view.orthographicSize * 2);
+            title.Resize(screenSize);
             background.Resize(screenSize);
             fullScreen.Resize(screenSize);
 
@@ -82,6 +90,7 @@ namespace MiSoNyeo
                     clicked = true;
                 });
             }
+            startButton.onClick.AddListener(() => clicked = true);
             dialogue.onClick.AddListener(() => clicked = true);
             uniqueButton.onClick.AddListener(() => clicked = true);
             retryButton.onClick.AddListener(() => clicked = true);
@@ -89,6 +98,14 @@ namespace MiSoNyeo
 
         IEnumerator Start()
         {
+            title.Show(titleSprite, "타이틀 화면");
+            battleUI.SetActive(false);
+            startButton.gameObject.SetActive(true);
+            yield return WaitForClick();
+            title.Hide();
+            startButton.gameObject.SetActive(false);
+            battleUI.SetActive(true);
+
             progress = new StageProgress(config, new EnemyAI(config, new System.Random()).Choose);
             while (true)
             {
