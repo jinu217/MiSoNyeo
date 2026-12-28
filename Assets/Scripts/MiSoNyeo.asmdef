@@ -1,4 +1,8 @@
 {
     "name": "MiSoNyeo",
-    "rootNamespace": "MiSoNyeo"
+    "rootNamespace": "MiSoNyeo",
+    "references": [
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
+    ]
 }
