@@ -2,11 +2,12 @@ using System;
 using System.Linq;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace MiSoNyeo
 {
-    /// <summary>모든 씬에서 같은 자리에 있는 스피커 버튼과 음량 설정 창. 바꾼 값은 바로 적용하고 창을 닫을 때 저장한다.</summary>
+    /// <summary>모든 씬에서 같은 자리에 있는 스피커 버튼과 음량 설정 창. 창이 열려 있는 동안 게임을 멈추고, 바꾼 값은 바로 적용해 창을 닫을 때 저장한다.</summary>
     public class VolumePanel : MonoBehaviour
     {
         [Serializable]
@@ -54,15 +55,31 @@ namespace MiSoNyeo
             openButton.onClick.AddListener(() =>
             {
                 sound.Play(Sfx.ButtonSelect);
-                panel.SetActive(true);
+                SetOpen(true);
             });
-            closeButton.onClick.AddListener(() =>
-            {
-                sound.Play(Sfx.Back);
-                panel.SetActive(false);
-                PlayerPrefs.Save();
-            });
+            closeButton.onClick.AddListener(Close);
             Refresh();
+        }
+
+        void OnDestroy() => Time.timeScale = 1;
+
+        void Update()
+        {
+            if (panel.activeSelf && Keyboard.current?.escapeKey.wasPressedThisFrame == true) Close();
+        }
+
+        void Close()
+        {
+            sound.Play(Sfx.Back);
+            SetOpen(false);
+            PlayerPrefs.Save();
+        }
+
+        void SetOpen(bool open)
+        {
+            panel.SetActive(open);
+            Time.timeScale = open ? 0 : 1;
+            sound.PauseTyping(open);
         }
 
         /// <summary>저장된 설정을 소리와 화면에 적용한다.</summary>

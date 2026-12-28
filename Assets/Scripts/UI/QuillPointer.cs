@@ -68,7 +68,7 @@ namespace MiSoNyeo
             var image = Instantiate(sigil, position, Quaternion.identity, sigil.transform.parent);
             image.transform.localScale = Vector3.zero;
             image.gameObject.SetActive(true);
-            for (var time = 0f; time < sigilTime; time += Time.deltaTime)
+            for (var time = 0f; time < sigilTime; time += Time.unscaledDeltaTime)
             {
                 var t = time / sigilTime;
                 image.transform.localScale = Vector3.one * (1 - (1 - t) * (1 - t));

@@ -69,6 +69,13 @@ namespace MiSoNyeo
 
         public void StopTyping() => typing.Stop();
 
+        /// <summary>게임이 멈춰도 다른 소리는 계속 나지만, 글자가 나오지 않는 동안 타자음만 반복되지 않게 한다.</summary>
+        public void PauseTyping(bool paused)
+        {
+            if (paused) typing.Pause();
+            else typing.UnPause();
+        }
+
         public void PlayPlayerVoice(AudioClip clip) => PlayVoice(playerVoice, clip);
 
         public void PlayEnemyVoice(AudioClip clip) => PlayVoice(enemyVoice, clip);

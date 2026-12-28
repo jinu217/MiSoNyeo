@@ -557,7 +557,9 @@ namespace MiSoNyeo
             for (var time = 0f; time < duration; time += Time.deltaTime)
             {
                 apply(time / duration);
-                yield return null;
+                // 일시정지 중에는 흔들림처럼 매번 달라지는 연출도 멈춘다.
+                do yield return null;
+                while (Time.timeScale == 0);
             }
             apply(1);
         }
