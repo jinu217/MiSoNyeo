@@ -29,11 +29,11 @@ MonoBehaviour:
   halfHpLine: "\uB098\u2026 \uC870\uAE08 \uBB34\uC11C\uC6CC\uC84C\uC5B4."
   winLine: "\uB0B4\uAC00\u2026 \uC774\uAE34 \uAC70\uC57C?"
   loseLine: "\uC5ED\uC2DC \uB098\uB294 \uC548 \uB418\uB294\uAD6C\uB098\u2026"
-  startVoice: {fileID: 0}
-  turnWinVoice: {fileID: 0}
-  hitVoice: {fileID: 0}
-  uniqueExpressionVoice: {fileID: 0}
-  defeatVoice: {fileID: 0}
+  startVoice: {fileID: 8300000, guid: 55a9383d26b7b804fb0a29cbac553a14, type: 3}
+  turnWinVoice: {fileID: 8300000, guid: 192f00b3dff53834e934578423cc9d4d, type: 3}
+  hitVoice: {fileID: 8300000, guid: 6ba3a0405cbe9734ba1e7bac79f9dbd9, type: 3}
+  uniqueExpressionVoice: {fileID: 8300000, guid: a232310845feb5d40b55c8ada1e06ee3, type: 3}
+  defeatVoice: {fileID: 8300000, guid: 00429f2ef7abd7a4ab96077d3fbdd947, type: 3}
   revealVoice: {fileID: 0}
   counterSuccessVoice: {fileID: 0}
   counterFailVoice: {fileID: 0}
@@ -52,9 +52,9 @@ MonoBehaviour:
     text: "\uB2E4\uC74C\uC5D0\uB294 \uC2DC\uC791\uD558\uAE30\uB3C4 \uC804\uC5D0 \uD3EC\uAE30\uD558\uC9C0 \uB9C8."
   - isPlayer: 0
     text: "\u2026\uC751. \uACE0\uB9C8\uC6CC."
-  beforeBattleVoice: {fileID: 0}
-  halfHpVoice: {fileID: 0}
-  afterBattleVoice: {fileID: 0}
+  beforeBattleVoice: {fileID: 8300000, guid: 7b6449ce86d882148a5b6f1525adb956, type: 3}
+  halfHpVoice: {fileID: 8300000, guid: edfeaa65a8963474bbdcfe437d29ddd4, type: 3}
+  afterBattleVoice: {fileID: 8300000, guid: cab0ac00dca8f9a49ac1b19a0c40de5d, type: 3}
   finisherDrawLine: "\u2026\uC544\uBB34\uB7F0 \uBC18\uC751\uB3C4 \uC5C6\uB294 \uAC70\uC57C?"
   finisherFailLine: "\uCC28\uB77C\uB9AC \uD654\uB97C \uB0B4\uAC70\uB098\u2026 \uB098\uB97C \uBE44\uC6C3\uC5B4 \uC918."
   uniqueMatchup:
