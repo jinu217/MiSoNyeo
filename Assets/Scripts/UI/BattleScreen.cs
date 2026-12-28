@@ -317,7 +317,7 @@ namespace MiSoNyeo
                 // 최종 보스의 피니시는 경멸을 쓴 뒤에 나온다.
                 if (!progress.IsCleared) yield return PlayFinish();
                 yield return Fade(1);
-                fullScreen.Hide();
+                HideFullScreen();
             }
             turnGuide.text = "";
             if (won) yield return Fade(0);
@@ -329,7 +329,7 @@ namespace MiSoNyeo
                 yield return new WaitForSeconds(closeUpTime);
             }
             yield return Talk(won ? Enemy.loseLine : Enemy.winLine, won ? Player.winLine : Player.loseLine);
-            fullScreen.Hide();
+            HideFullScreen();
         }
 
         IEnumerator PlayTurn(int number)
@@ -352,6 +352,7 @@ namespace MiSoNyeo
             playerChoiceText.text = ExpressionNames[(int)turn.player];
             resultText.text = turn.outcome == Outcome.Win ? "우세" : turn.outcome == Outcome.Lose ? "열세" : "무승부";
             resultPlaque.SetActive(false);
+            ShowStanding(false);
             split.SetActive(true);
             sound.Play(Sfx.FaceReveal);
             sound.PlayPlayerVoice(Player.revealVoice);
@@ -410,6 +411,7 @@ namespace MiSoNyeo
             }
             split.SetActive(false);
             splitUI.SetActive(false);
+            ShowStanding(true);
             turnGuide.text = "";
         }
 
@@ -589,8 +591,24 @@ namespace MiSoNyeo
 
         void ShowDefeat(CharacterData character) => ShowFullScreen(character, character.defeatSprite, "패배 전용 표정");
 
-        void ShowFullScreen(CharacterData character, Sprite sprite, string imageName) =>
+        void ShowFullScreen(CharacterData character, Sprite sprite, string imageName)
+        {
+            ShowStanding(false);
             fullScreen.Show(sprite, $"{character.displayName}\n{imageName}");
+        }
+
+        void HideFullScreen()
+        {
+            fullScreen.Hide();
+            ShowStanding(true);
+        }
+
+        /// <summary>얼굴을 크게 보여 주는 동안에는 대치 이미지를 숨겨 뒤에 대결 장소 배경만 보이게 한다.</summary>
+        void ShowStanding(bool visible)
+        {
+            enemyStanding.gameObject.SetActive(visible);
+            playerStanding.gameObject.SetActive(visible);
+        }
 
         void ShowTurn(int number, string guide)
         {

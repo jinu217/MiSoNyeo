@@ -16,9 +16,6 @@ namespace MiSoNyeo
         [Tooltip("자리 밖으로 넘친 이미지를 잘라야 할 때만 연결한다.")]
         [SerializeField] SpriteMask mask;
 
-        [Tooltip("배경이 투명한 이미지 뒤를 가려야 할 때만 연결한다.")]
-        [SerializeField] SpriteRenderer backdrop;
-
         [Tooltip("0보다 크면 자리가 넓어지거나 좁아져도 이미지를 이 높이로 유지하고, 기준점(얼굴)을 자리 가운데에 둔다.")]
         [SerializeField] float fixedHeight;
 
@@ -50,11 +47,12 @@ namespace MiSoNyeo
             size = newSize;
             label.rectTransform.sizeDelta = size;
             if (mask) mask.transform.localScale = size / (Vector2)mask.sprite.bounds.size;
-            if (backdrop) backdrop.transform.localScale = size / (Vector2)backdrop.sprite.bounds.size;
 
-            if (fixedHeight > 0 && image.sprite != placeholder)
+            if (fixedHeight > 0)
             {
-                image.transform.localScale = Vector2.one * (fixedHeight / image.sprite.bounds.size.y);
+                // 임시 이미지는 양옆으로 배경이 보이도록 인물만 한 크기로 줄인다.
+                var fill = image.sprite == placeholder ? new Vector2(0.5f, 0.8f) : Vector2.one;
+                image.transform.localScale = fill * (fixedHeight / image.sprite.bounds.size.y);
                 image.transform.localPosition = Vector3.zero;
                 return;
             }

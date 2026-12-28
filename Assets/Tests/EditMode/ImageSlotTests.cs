@@ -70,6 +70,19 @@ namespace MiSoNyeo.Tests
             Assert.That(slot.Image.transform.position, Is.EqualTo(slot.transform.position));
         }
 
+        // 분할 화면의 배경은 한 장이므로 임시 이미지도 자리를 덮지 않아야 한다.
+        [TestCase("EnemyFace")]
+        [TestCase("PlayerFace")]
+        public void Show_FacePlaceholderLeavesBackgroundVisible(string slotName)
+        {
+            var slot = FindSlot(slotName);
+            slot.Resize(new Vector2(9.6f, 10.8f));
+            slot.Show(null, "넣을 이미지");
+
+            Assert.That(slot.Image.bounds.size.x, Is.LessThan(9.6f));
+            Assert.That(slot.GetComponentsInChildren<SpriteRenderer>(true), Is.EqualTo(new[] { slot.Image }));
+        }
+
         // 피격으로 얼굴이 밀릴 때도 크기는 그대로여야 한다.
         [TestCase(-0.6f)]
         [TestCase(0.6f)]
@@ -160,7 +173,6 @@ namespace MiSoNyeo.Tests
                 {
                     // 이미지 칸은 비워 두면 임시로 표시되고, 마스크는 분할 화면에서만 쓴다.
                     if (property.propertyType != SerializedPropertyType.ObjectReference || property.name is "titleSprite" or "endingSprite") continue;
-                    if (property.name == "backdrop" && component.name is not ("EnemyFace" or "PlayerFace" or "FullScreen")) continue;
                     if (property.name == "mask" && component.name is not ("EnemyFace" or "PlayerFace")) continue;
                     Assert.That(property.objectReferenceValue, Is.Not.Null, $"{component.name}.{property.propertyPath}");
                 }
