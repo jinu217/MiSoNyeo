@@ -14,16 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: MiSoNyeo::MiSoNyeo.EnemyData
   displayName: "\uC801 2"
   maxHp: 4
-  standingSprite: {fileID: 0}
+  standingSprite: {fileID: 21300000, guid: 13842bdd49b1d3f4ba7635259c306fbf, type: 3}
   expressionSprites:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 21300000, guid: 015a125f2ec5c5a44883f17fcbfc9112, type: 3}
+  - {fileID: 21300000, guid: d90b514145c592f44a818a3a0fcc4481, type: 3}
+  - {fileID: 21300000, guid: 59f5ad73e5f78d1429d97aac4badcb52, type: 3}
+  - {fileID: 21300000, guid: 5aaa2024397d098448843f2e99d07e9d, type: 3}
+  - {fileID: 21300000, guid: 13842bdd49b1d3f4ba7635259c306fbf, type: 3}
   uniqueExpressionName: "\uACA9\uB178"
   uniqueExpressionSprite: {fileID: 0}
-  defeatSprite: {fileID: 0}
+  defeatSprite: {fileID: 21300000, guid: 92988479d8b5806419aa338520753cef, type: 3}
   uniqueExpressionLine: "\uC6B8\uB4E0 \uC785\uC744 \uB2E4\uBB3C\uB4E0 \uC0C1\uAD00\uC5C6\uC5B4!"
   startLine: "\uBB58 \uCCD0\uB2E4\uBD10? \uC790\uC2E0 \uC788\uB0D0?"
   halfHpLine: "\uC774 \uC790\uC2DD\uC774\u2026 \uC544\uC9C1 \uC548 \uB05D\uB0AC\uC5B4!"
