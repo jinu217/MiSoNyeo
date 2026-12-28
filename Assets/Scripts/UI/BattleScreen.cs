@@ -11,6 +11,7 @@ namespace MiSoNyeo
     {
         // Expression 순서와 같다.
         static readonly string[] ExpressionNames = { "미소", "분노", "냉소", "울상", "무표정" };
+        static readonly Color EmptyPip = new(0.45f, 0.42f, 0.7f);
 
         [SerializeField] BattleConfig config;
 
@@ -31,7 +32,13 @@ namespace MiSoNyeo
         [SerializeField] ImageSlot enemyFace;
         [SerializeField] ImageSlot playerFace;
         [SerializeField] Transform splitLine;
-        [SerializeField] float splitPush = 4f;
+        [SerializeField] float splitPush = 4.4f;
+        [Tooltip("분할 화면 위에 표시하는 표정 이름과 결과판 전체")]
+        [SerializeField] GameObject splitUI;
+        [SerializeField] TMP_Text enemyChoiceText;
+        [SerializeField] TMP_Text playerChoiceText;
+        [SerializeField] GameObject resultPlaque;
+        [SerializeField] TMP_Text resultText;
 
         [Header("전체 화면 (필살기, 엔딩)")]
         [SerializeField] ImageSlot fullScreen;
@@ -40,10 +47,15 @@ namespace MiSoNyeo
         [Header("체력")]
         [SerializeField] TMP_Text enemyName;
         [SerializeField] TMP_Text playerName;
-        [SerializeField] Slider enemyHp;
-        [SerializeField] Slider playerHp;
+        [Tooltip("왼쪽부터 한 칸씩. 가장 큰 최대 체력만큼 필요하다.")]
+        [SerializeField] Image[] enemyPips;
+        [SerializeField] Image[] playerPips;
         [SerializeField] TMP_Text enemyHpText;
         [SerializeField] TMP_Text playerHpText;
+
+        [Header("턴 표시")]
+        [SerializeField] TMP_Text turnText;
+        [SerializeField] TMP_Text turnGuide;
 
         [Header("대화창")]
         [Tooltip("화면 전체를 덮는 버튼. 어디를 눌러도 다음 대사로 넘어간다.")]
@@ -52,10 +64,12 @@ namespace MiSoNyeo
         [SerializeField] TMP_Text dialogueLine;
 
         [Header("버튼")]
-        [Tooltip("표정 버튼 전체. 대화 중에는 숨긴다.")]
+        [Tooltip("표정 버튼 전체. 표정을 고를 때만 보인다.")]
         [SerializeField] GameObject expressionPanel;
         [Tooltip("미소, 분노, 냉소, 울상, 무표정 순서")]
         [SerializeField] Button[] expressionButtons;
+        [Tooltip("고유 표정 버튼과 안내 문구 전체")]
+        [SerializeField] GameObject uniquePanel;
         [SerializeField] Button uniqueButton;
         [SerializeField] Button retryButton;
 
@@ -70,6 +84,7 @@ namespace MiSoNyeo
         [SerializeField] float fadeTime = 0.5f;
 
         StageProgress progress;
+        Camera view;
         Vector2 screenSize;
         bool clicked;
         Expression choice;
@@ -80,7 +95,7 @@ namespace MiSoNyeo
 
         void Awake()
         {
-            var view = Camera.main;
+            view = Camera.main;
             screenSize = new Vector2(view.aspect, 1) * (view.orthographicSize * 2);
             title.Resize(screenSize);
             background.Resize(screenSize);
@@ -141,11 +156,14 @@ namespace MiSoNyeo
             enemyStanding.Show(Enemy.standingSprite, $"{Enemy.displayName}\n상반신");
             playerStanding.Show(Player.standingSprite, $"{Player.displayName}\n뒷모습");
             split.SetActive(false);
+            splitUI.SetActive(false);
             fullScreen.Hide();
-            uniqueButton.gameObject.SetActive(false);
+            expressionPanel.SetActive(false);
+            uniquePanel.SetActive(false);
             retryButton.gameObject.SetActive(false);
             enemyName.text = Enemy.displayName;
             playerName.text = Player.displayName;
+            ShowTurn(1, "");
             ShowHp();
         }
 
@@ -153,8 +171,9 @@ namespace MiSoNyeo
         {
             yield return Talk(Enemy.startLine, Player.startLine);
 
-            while (Battle.Phase == BattlePhase.Normal) yield return PlayTurn();
+            for (var turn = 1; Battle.Phase == BattlePhase.Normal; turn++) yield return PlayTurn(turn);
             if (Battle.Phase == BattlePhase.Finisher) yield return PlayFinisher();
+            turnGuide.text = "";
 
             var won = Battle.Phase == BattlePhase.Won;
             ShowFullScreen(won ? Enemy : Player, won ? Enemy.defeatSprite : Player.defeatSprite, "패배 전용 표정");
@@ -163,23 +182,33 @@ namespace MiSoNyeo
             fullScreen.Hide();
         }
 
-        IEnumerator PlayTurn()
+        IEnumerator PlayTurn(int number)
         {
+            ShowTurn(number, "표정을 선택하세요");
             yield return WaitForExpression();
+            ShowTurn(number, "상성 판정");
             var turn = Battle.PlayTurn(choice);
 
             enemyFace.Show(Enemy.expressionSprites[(int)turn.enemy], $"{Enemy.displayName}\n{ExpressionNames[(int)turn.enemy]}");
             playerFace.Show(Player.expressionSprites[(int)turn.player], $"{Player.displayName}\n{ExpressionNames[(int)turn.player]}");
+            enemyChoiceText.text = ExpressionNames[(int)turn.enemy];
+            playerChoiceText.text = ExpressionNames[(int)turn.player];
+            resultText.text = turn.outcome == Outcome.Win ? "우세" : turn.outcome == Outcome.Lose ? "열세" : "무승부";
             MoveSplitLine(0);
             split.SetActive(true);
+            resultPlaque.SetActive(false);
+            splitUI.SetActive(true);
             yield return new WaitForSeconds(revealTime);
 
             // 중앙선이 진 쪽으로 밀린다.
             var target = turn.outcome == Outcome.Win ? -splitPush : turn.outcome == Outcome.Lose ? splitPush : 0;
             yield return Animate(moveTime, t => MoveSplitLine(Mathf.Lerp(0, target, t)));
             ShowHp();
+            resultPlaque.SetActive(true);
             yield return new WaitForSeconds(revealTime);
             split.SetActive(false);
+            splitUI.SetActive(false);
+            turnGuide.text = "";
 
             var half = Battle.JustReachedHalfHp;
             if (half) yield return Talk(half == Enemy ? half.halfHpLine : null, half == Player ? half.halfHpLine : null);
@@ -187,6 +216,7 @@ namespace MiSoNyeo
 
         IEnumerator PlayFinisher()
         {
+            turnGuide.text = "피니시";
             ShowUniqueExpression();
             if (progress.TryShowFirstCutIn())
             {
@@ -218,10 +248,11 @@ namespace MiSoNyeo
 
         IEnumerator PlayEnding()
         {
-            uniqueButton.gameObject.SetActive(true);
+            turnGuide.text = "피니시";
+            uniquePanel.SetActive(true);
             yield return WaitForClick();
             progress.UseUniqueExpression();
-            uniqueButton.gameObject.SetActive(false);
+            uniquePanel.SetActive(false);
 
             ShowFullScreen(Player, Player.uniqueExpressionSprite, $"{Player.uniqueExpressionName} 컷인");
             yield return Talk(null, Player.uniqueExpressionLine);
@@ -233,9 +264,9 @@ namespace MiSoNyeo
 
         IEnumerator WaitForExpression()
         {
-            foreach (var button in expressionButtons) button.interactable = true;
+            expressionPanel.SetActive(true);
             yield return WaitForClick();
-            foreach (var button in expressionButtons) button.interactable = false;
+            expressionPanel.SetActive(false);
         }
 
         IEnumerator WaitForClick()
@@ -270,23 +301,38 @@ namespace MiSoNyeo
             playerFace.transform.localPosition = new Vector3((x + half) / 2, 0);
             enemyFace.Resize(new Vector2(half + x, screenSize.y));
             playerFace.Resize(new Vector2(half - x, screenSize.y));
+            PlaceAbove(enemyChoiceText.transform, enemyFace.transform);
+            PlaceAbove(playerChoiceText.transform, playerFace.transform);
         }
+
+        /// <summary>UI를 월드에 있는 대상과 같은 가로 위치에 둔다.</summary>
+        void PlaceAbove(Transform ui, Transform target) =>
+            ui.position = new Vector3(view.WorldToScreenPoint(target.position).x, ui.position.y);
 
         void ShowUniqueExpression() => ShowFullScreen(Enemy, Enemy.uniqueExpressionSprite, $"{Enemy.uniqueExpressionName} 컷인");
 
         void ShowFullScreen(CharacterData character, Sprite sprite, string imageName) =>
             fullScreen.Show(sprite, $"{character.displayName}\n{imageName}");
 
-        void ShowHp()
+        void ShowTurn(int number, string guide)
         {
-            ShowHp(enemyHp, enemyHpText, Battle.EnemyHp, Enemy.maxHp);
-            ShowHp(playerHp, playerHpText, Battle.PlayerHp, Player.maxHp);
+            turnText.text = $"TURN {number:00}";
+            turnGuide.text = guide;
         }
 
-        static void ShowHp(Slider slider, TMP_Text text, int hp, int maxHp)
+        void ShowHp()
         {
-            slider.maxValue = maxHp;
-            slider.value = hp;
+            ShowHp(enemyPips, enemyHpText, Battle.EnemyHp, Enemy.maxHp);
+            ShowHp(playerPips, playerHpText, Battle.PlayerHp, Player.maxHp);
+        }
+
+        static void ShowHp(Image[] pips, TMP_Text text, int hp, int maxHp)
+        {
+            for (var i = 0; i < pips.Length; i++)
+            {
+                pips[i].gameObject.SetActive(i < maxHp);
+                pips[i].color = i < hp ? Color.white : EmptyPip;
+            }
             text.text = $"{hp} / {maxHp}";
         }
 
@@ -297,7 +343,6 @@ namespace MiSoNyeo
         /// <summary>한 명씩 말하고 클릭하면 다음으로 넘어간다.</summary>
         IEnumerator Talk(params DialogueLine[] lines)
         {
-            expressionPanel.SetActive(false);
             dialogue.gameObject.SetActive(true);
             foreach (var line in lines)
             {
@@ -308,7 +353,6 @@ namespace MiSoNyeo
                 yield return WaitForClick();
             }
             dialogue.gameObject.SetActive(false);
-            expressionPanel.SetActive(true);
         }
     }
 }

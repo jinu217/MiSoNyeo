@@ -1,3 +1,4 @@
+using System.IO;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
@@ -81,6 +82,21 @@ namespace MiSoNyeo.Tests
                 labels[i] = ((Component)buttons.GetArrayElementAtIndex(i).objectReferenceValue).GetComponentInChildren<TMP_Text>(true).text;
 
             Assert.That(labels, Is.EqualTo(new[] { "미소", "분노", "냉소", "울상", "무표정" }));
+        }
+
+        // 에디터 메모리에는 플레이 중 추가된 글자가 남으므로 저장된 파일을 읽는다.
+        [Test]
+        public void Font_HasAllBattleTextCharacters()
+        {
+            var texts = "우세열세무승부상성 판정표정을 선택하세요피니시TURN 0123456789/";
+            foreach (var root in scene.GetRootGameObjects())
+            foreach (var text in root.GetComponentsInChildren<TMP_Text>(true))
+                texts += text.text;
+
+            var font = File.ReadAllText("Assets/Fonts/NotoSansKR-Medium SDF.asset");
+            foreach (var character in texts)
+                if (!char.IsControl(character))
+                    Assert.That(font, Does.Contain($"m_Unicode: {(int)character}\n"), $"글꼴에 없는 글자: {character}");
         }
 
         ImageSlot FindSlot(string slotName)
