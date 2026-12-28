@@ -42,12 +42,27 @@ namespace MiSoNyeo
                 case AiTendency.ChangeAfterLoss when last.outcome == Outcome.Win:
                     return All.Where(e => e != last.enemy);
                 case AiTendency.CounterLastExpression:
-                    return config.basicMatchups[(int)last.player].losesTo;
+                    return CountersOf(last.player);
+                case AiTendency.CounterHabit:
+                    return CountersOf(PlayerHabit(turns));
                 case AiTendency.AvoidRecentLosses:
                     return All.Except(turns.TakeLast(3).Where(t => t.outcome == Outcome.Win).Select(t => t.enemy));
                 default:
                     return Array.Empty<Expression>();
             }
+        }
+
+        Expression[] CountersOf(Expression player) => config.basicMatchups[(int)player].losesTo;
+
+        /// <summary>직전 두 턴에 같은 표정을 냈으면 그 표정, 아니면 이번 전투의 최다 표정. 동률은 무작위다.</summary>
+        Expression PlayerHabit(IReadOnlyList<Turn> turns)
+        {
+            if (turns.Count >= 2 && turns[^1].player == turns[^2].player) return turns[^1].player;
+
+            var groups = turns.GroupBy(t => t.player).ToArray();
+            var max = groups.Max(g => g.Count());
+            var mostUsed = groups.Where(g => g.Count() == max).ToArray();
+            return mostUsed[random.Next(mostUsed.Length)].Key;
         }
 
         static bool UsedTwiceInRow(Expression expression, IReadOnlyList<Turn> turns) =>

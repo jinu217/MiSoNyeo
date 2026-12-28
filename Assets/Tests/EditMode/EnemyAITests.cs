@@ -34,6 +34,10 @@ namespace MiSoNyeo.Tests
         // 플레이어는 항상 미소를 낸다. outcome은 플레이어 기준이므로 Lose가 적의 승리다.
         static Turn T(Expression enemy, Outcome outcome) => new(Smile, enemy, outcome);
 
+        // 플레이어 표정만 의미 있는 기록. 적은 연속 제한에 걸리지 않게 번갈아 낸다.
+        static Turn[] PlayerHistory(params Expression[] players) =>
+            players.Select((p, i) => new Turn(p, i % 2 == 0 ? Smile : Anger, Draw)).ToArray();
+
         Dictionary<Expression, int> Count(params Turn[] turns) =>
             Enumerable.Range(0, Draws).GroupBy(_ => ai.Choose(enemy, turns)).ToDictionary(g => g.Key, g => g.Count());
 
@@ -96,13 +100,52 @@ namespace MiSoNyeo.Tests
             AssertUniform(new[] { T(Smile, Draw) }, Smile, Anger, Sneer, Cry, Neutral);
         }
 
-        [Test]
-        public void CounterLastExpression_PicksFromTwoCounters()
+        [TestCase(Smile, Cry, Neutral)]
+        [TestCase(Anger, Smile, Neutral)]
+        [TestCase(Sneer, Smile, Anger)]
+        [TestCase(Cry, Anger, Sneer)]
+        [TestCase(Neutral, Sneer, Cry)]
+        public void CounterTendencies_PickFromTwoCounters(Expression player, Expression counter1, Expression counter2)
         {
             UseTendency(AiTendency.CounterLastExpression);
+            AssertUniform(PlayerHistory(player), counter1, counter2);
 
-            AssertUniform(new[] { T(Smile, Draw) }, Cry, Neutral);
+            UseTendency(AiTendency.CounterHabit);
+            AssertUniform(PlayerHistory(player), counter1, counter2);
+        }
+
+        [TestCase(AiTendency.CounterLastExpression)]
+        [TestCase(AiTendency.CounterHabit)]
+        public void CounterTendencies_SkipCounterUsedTwiceInRow(AiTendency tendency)
+        {
+            UseTendency(tendency);
+
             AssertUniform(new[] { T(Cry, Lose), T(Cry, Lose) }, Neutral);
+        }
+
+        [Test]
+        public void CounterHabit_PrefersLastTwoOverMostUsed()
+        {
+            UseTendency(AiTendency.CounterHabit);
+
+            AssertUniform(PlayerHistory(Smile, Smile, Smile, Anger, Anger), Smile, Neutral);
+        }
+
+        [Test]
+        public void CounterHabit_CountersMostUsedInWholeBattle()
+        {
+            UseTendency(AiTendency.CounterHabit);
+
+            AssertUniform(PlayerHistory(Cry, Cry, Smile, Sneer), Anger, Sneer);
+        }
+
+        [Test]
+        public void CounterHabit_BreaksTiesUniformly()
+        {
+            UseTendency(AiTendency.CounterHabit);
+
+            // 미소의 카운터(울상, 무표정)와 냉소의 카운터(미소, 분노)가 반반이다.
+            AssertUniform(PlayerHistory(Smile, Sneer), Cry, Neutral, Smile, Anger);
         }
 
         [Test]

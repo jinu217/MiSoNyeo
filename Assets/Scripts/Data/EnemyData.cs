@@ -10,6 +10,7 @@ namespace MiSoNyeo
         ChangeAfterLoss = 2,       // 지면 직전 표정 제외
         CounterLastExpression = 3, // 플레이어 직전 표정을 카운터
         AvoidRecentLosses = 4,     // 최근 3턴에 진 표정 제외
+        CounterHabit = 5,          // 플레이어가 2연속 낸 표정, 아니면 최다 표정을 카운터
     }
 
     [CreateAssetMenu(menuName = "MiSoNyeo/Enemy")]

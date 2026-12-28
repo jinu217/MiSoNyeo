@@ -43,12 +43,13 @@ namespace MiSoNyeo.Tests
         [Test]
         public void Tendencies_MatchDesign()
         {
-            Assert.That(config.stages.Take(4).Select(e => (e.tendency, e.tendencyChance)), Is.EqualTo(new[]
+            Assert.That(config.stages.Select(e => (e.tendency, e.tendencyChance)), Is.EqualTo(new[]
             {
                 (AiTendency.RepeatAfterWin, 0.5f),
                 (AiTendency.ChangeAfterLoss, 0.6f),
                 (AiTendency.CounterLastExpression, 0.65f),
                 (AiTendency.AvoidRecentLosses, 0.7f),
+                (AiTendency.CounterHabit, 0.75f),
             }));
         }
 
