@@ -34,6 +34,8 @@ namespace MiSoNyeo
         [SerializeField] Transform splitLine;
         [SerializeField] SplitSpark splitSpark;
         [SerializeField] float splitPush = 4.4f;
+        [Tooltip("분할선이 밀려도 진 쪽에 남겨 두는 폭. 좁은 화면에서 얼굴이 잘리지 않게 한다.")]
+        [SerializeField] float minFaceWidth = 5.2f;
         [Tooltip("대치하는 동안 분할선이 떨리는 폭")]
         [SerializeField] float splitTremble = 0.06f;
         [Tooltip("무승부에서 분할선이 흔들리는 폭")]
@@ -611,6 +613,8 @@ namespace MiSoNyeo
         void MoveSplitLine(float x)
         {
             var half = screenSize.x / 2;
+            var limit = Mathf.Max(0, half - minFaceWidth);
+            x = Mathf.Clamp(x, -limit, limit);
             splitLine.localPosition = new Vector3(x, 0);
             enemyFace.transform.localPosition = new Vector3((x - half) / 2, 0);
             playerFace.transform.localPosition = new Vector3((x + half) / 2, 0);

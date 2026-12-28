@@ -1945,6 +1945,7 @@ MonoBehaviour:
   splitLine: {fileID: 2035468616}
   splitSpark: {fileID: 1029772610}
   splitPush: 4.4
+  minFaceWidth: 5.2
   splitTremble: 0.06
   drawSwing: 0.6
   shakeSize: 0.25
