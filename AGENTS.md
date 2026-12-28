@@ -30,7 +30,7 @@
 
 ### 화면
 
-- 씬은 `Title`과 `Battle` 2개다. `TitleScreen`이 시작·이어하기를 `StageProgress.StartOver`로 전하고 `Battle`을 연다. 스테이지가 바뀌면 전투 씬은 그대로 두고 `EnemyData`만 교체한다.
+- 씬은 `Title`과 `Battle` 2개다. `TitleScreen`이 시작·이어하기를 `StageProgress.StartOver`로 전하고 `Battle`을 연다. 엔딩의 `타이틀로` 버튼은 `Title`로 돌아간다. 스테이지가 바뀌면 전투 씬은 그대로 두고 `EnemyData`만 교체한다.
 - UI는 모두 Canvas(uGUI, TextMesh Pro)로 만든다. 캐릭터와 배경은 SpriteRenderer를 쓴다.
 - `BattleScreen`이 버튼 입력을 `Battle`에 전달하고 결과를 표시한다.
 - `SplitSpark`가 분할 화면에서 대치하는 동안 분할선의 스파크를 그린다. 켜고 끄는 시점은 `BattleScreen`이 정한다.

@@ -3,6 +3,7 @@ using System.Collections;
 using System.Linq;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace MiSoNyeo
@@ -93,6 +94,10 @@ namespace MiSoNyeo
         [SerializeField] GameObject uniquePanel;
         [SerializeField] Button uniqueButton;
         [SerializeField] Button retryButton;
+        [Tooltip("엔딩에서 타이틀로 돌아가는 버튼")]
+        [SerializeField] Button titleButton;
+        [Tooltip("엔딩 장면이 나온 뒤 타이틀로 버튼이 나타나기까지의 시간")]
+        [SerializeField] float titleButtonDelay = 5f;
 
         [Header("장면 전환")]
         [Tooltip("화면 전체를 덮는 검은 이미지")]
@@ -152,6 +157,7 @@ namespace MiSoNyeo
             }
             uniqueButton.onClick.AddListener(SelectButton);
             retryButton.onClick.AddListener(SelectButton);
+            titleButton.onClick.AddListener(SelectButton);
             dialogue.onClick.AddListener(() => clicked = true);
         }
 
@@ -544,6 +550,12 @@ namespace MiSoNyeo
             fullScreen.Show(endingSprite, "엔딩\n새로운 천하제일미의 탄생");
             sound.Play(Sfx.Explosion);
             yield return Fade(0);
+
+            yield return new WaitForSeconds(titleButtonDelay);
+            titleButton.gameObject.SetActive(true);
+            yield return WaitForClick();
+            yield return Fade(1);
+            SceneManager.LoadScene("Title");
         }
 
         IEnumerator WaitForExpression()
