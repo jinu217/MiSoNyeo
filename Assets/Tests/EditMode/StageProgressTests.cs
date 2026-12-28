@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 
 namespace MiSoNyeo.Tests
 {
@@ -11,18 +12,41 @@ namespace MiSoNyeo.Tests
         BattleConfig config;
         List<(EnemyData enemy, int turnCount)> aiCalls;
         StageProgress progress;
+        int? originalSave;
 
         [SetUp]
         public void SetUp()
         {
             config = AssetDatabase.LoadAssetAtPath<BattleConfig>("Assets/Data/BattleConfig.asset");
             aiCalls = new List<(EnemyData, int)>();
-            // 적은 항상 분노를 낸다. 미소로 이기고 울상으로 진다.
+            originalSave = PlayerPrefs.HasKey(StageProgress.SaveKey) ? PlayerPrefs.GetInt(StageProgress.SaveKey) : null;
+            PlayerPrefs.DeleteKey(StageProgress.SaveKey);
+            StartGame();
+        }
+
+        // 테스트가 에디터에 저장된 실제 진행을 바꾸지 않게 되돌린다.
+        [TearDown]
+        public void TearDown()
+        {
+            if (originalSave.HasValue) PlayerPrefs.SetInt(StageProgress.SaveKey, originalSave.Value);
+            else PlayerPrefs.DeleteKey(StageProgress.SaveKey);
+            PlayerPrefs.Save();
+        }
+
+        // 새 StageProgress를 만드는 것이 게임 재실행에 해당한다. 적은 항상 분노를 낸다. 미소로 이기고 울상으로 진다.
+        void StartGame()
+        {
             progress = new StageProgress(config, (enemy, turns) =>
             {
                 aiCalls.Add((enemy, turns.Count));
                 return Expression.Anger;
             });
+        }
+
+        Expression FinisherDraw()
+        {
+            var matchup = progress.Enemy.uniqueMatchup;
+            return ((Expression[])Enum.GetValues(typeof(Expression))).Except(matchup.winsAgainst).Except(matchup.losesTo).Single();
         }
 
         void PlayNormalTurns(Expression player)
@@ -178,13 +202,76 @@ namespace MiSoNyeo.Tests
                 PlayNormalTurns(Expression.Smile);
                 Assert.That(progress.TryShowFirstCutIn(), Is.True);
 
-                var matchup = progress.Enemy.uniqueMatchup;
-                var draw = ((Expression[])Enum.GetValues(typeof(Expression))).Except(matchup.winsAgainst).Except(matchup.losesTo).Single();
-                Assert.That(progress.Battle.PlayFinisher(draw), Is.EqualTo(Outcome.Draw));
+                Assert.That(progress.Battle.PlayFinisher(FinisherDraw()), Is.EqualTo(Outcome.Draw));
                 Assert.That(progress.TryShowFirstCutIn(), Is.False);
 
                 Win();
             }
+        }
+
+        [Test]
+        public void HalfHp_IsReportedAgainAfterRetry()
+        {
+            for (var attempt = 0; attempt < 2; attempt++)
+            {
+                PlayNormalTurns(Expression.Smile);
+                var fail = progress.Enemy.uniqueMatchup.winsAgainst[0];
+                // 주인공 체력 6 → 4 → 2
+                progress.Battle.PlayFinisher(fail);
+                Assert.That(progress.Battle.JustReachedHalfHp, Is.Null);
+                progress.Battle.PlayFinisher(fail);
+                Assert.That(progress.Battle.JustReachedHalfHp, Is.EqualTo(config.player));
+                progress.Battle.PlayFinisher(FinisherDraw());
+                Assert.That(progress.Battle.JustReachedHalfHp, Is.Null);
+
+                LoseInFinisher();
+                progress.Continue();
+            }
+        }
+
+        [Test]
+        public void Restart_ResumesFromStartOfLatestStage()
+        {
+            for (var stage = 0; stage < config.stages.Length; stage++)
+            {
+                if (stage > 0) progress.Continue();
+                progress.Battle.PlayTurn(Expression.Cry);
+                StartGame();
+                AssertFreshBattle(stage);
+
+                PlayNormalTurns(Expression.Cry);
+                progress.Continue();
+                StartGame();
+                AssertFreshBattle(stage);
+
+                Win();
+            }
+        }
+
+        // 엔딩 이후의 시작 위치는 기획서에 따로 없어 '가장 최근 도달한 스테이지'를 그대로 따른다.
+        [Test]
+        public void Restart_AfterEnding_ResumesFromBoss()
+        {
+            WinUntilBoss();
+            Win();
+            progress.UseUniqueExpression();
+
+            StartGame();
+
+            AssertFreshBattle(config.stages.Length - 1);
+            Assert.That(progress.IsEnding, Is.False);
+            AssertUniqueExpressionLocked();
+        }
+
+        [TestCase(-1, 0)]
+        [TestCase(99, 4)]
+        public void Restart_ClampsInvalidSave(int saved, int expectedStage)
+        {
+            PlayerPrefs.SetInt(StageProgress.SaveKey, saved);
+
+            StartGame();
+
+            AssertFreshBattle(expectedStage);
         }
 
         [Test]

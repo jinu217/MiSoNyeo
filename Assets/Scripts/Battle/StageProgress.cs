@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace MiSoNyeo
 {
-    /// <summary>스테이지 순서와 재도전. 전투마다 Battle을 새로 만들어 체력과 AI 기록을 초기화한다.</summary>
+    /// <summary>스테이지 순서와 재도전, 자동 저장. 전투마다 Battle을 새로 만들어 체력과 AI 기록을 초기화한다.</summary>
     public class StageProgress
     {
+        public const string SaveKey = "StageIndex";
+
         readonly BattleConfig config;
         readonly Func<EnemyData, IReadOnlyList<Turn>, Expression> chooseEnemyExpression;
         int cutInShownStage = -1;
@@ -19,10 +22,12 @@ namespace MiSoNyeo
         public bool CanUseUniqueExpression => IsCleared && !IsEnding;
         public bool IsEnding { get; private set; }
 
+        /// <summary>저장된 스테이지의 시작부터 재개한다. 저장이 없으면 첫 스테이지다.</summary>
         public StageProgress(BattleConfig config, Func<EnemyData, IReadOnlyList<Turn>, Expression> chooseEnemyExpression)
         {
             this.config = config;
             this.chooseEnemyExpression = chooseEnemyExpression;
+            StageIndex = Mathf.Clamp(PlayerPrefs.GetInt(SaveKey), 0, config.stages.Length - 1);
             StartBattle();
         }
 
@@ -32,7 +37,12 @@ namespace MiSoNyeo
             if (IsCleared || Battle.Phase is not (BattlePhase.Won or BattlePhase.Lost))
                 throw new InvalidOperationException($"다음 전투를 시작할 수 없는 상태: 스테이지 {StageIndex}, {Battle.Phase}");
 
-            if (Battle.Phase == BattlePhase.Won) StageIndex++;
+            if (Battle.Phase == BattlePhase.Won)
+            {
+                StageIndex++;
+                PlayerPrefs.SetInt(SaveKey, StageIndex);
+                PlayerPrefs.Save();
+            }
             StartBattle();
         }
 
