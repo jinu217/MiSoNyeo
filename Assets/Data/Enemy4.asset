@@ -23,6 +23,10 @@ MonoBehaviour:
   uniqueExpressionName: "\uC808\uB9DD"
   uniqueExpressionSprite: {fileID: 0}
   uniqueExpressionLine: "\uCC28\uB77C\uB9AC \uD654\uB97C \uB0B4\uB4E0\uAC00\u2026 \uBE44\uC6C3\uAE30\uB77C\uB3C4 \uD574\uC918."
+  startLine: "\uC800\uAE30\u2026 \uAF2D \uC2F8\uC6CC\uC57C \uD558\uB294 \uAC70\uC57C?"
+  halfHpLine: "\uB098\u2026 \uC870\uAE08 \uBB34\uC11C\uC6CC\uC84C\uC5B4."
+  winLine: "\uB0B4\uAC00\u2026 \uC774\uAE34 \uAC70\uC57C?"
+  loseLine: "\uC5ED\uC2DC \uB098\uB294 \uC548 \uB418\uB294\uAD6C\uB098\u2026"
   uniqueMatchup:
     winsAgainst: 0000000003000000i
     losesTo: 0100000002000000i

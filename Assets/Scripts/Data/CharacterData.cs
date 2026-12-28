@@ -16,5 +16,11 @@ namespace MiSoNyeo
 
         [Tooltip("고유 표정을 처음 발동할 때의 대사")]
         [TextArea] public string uniqueExpressionLine;
+
+        [Header("상황별 대사")]
+        [TextArea] public string startLine;
+        [TextArea] public string halfHpLine;
+        [TextArea] public string winLine;
+        [TextArea] public string loseLine;
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
 
@@ -166,6 +167,24 @@ namespace MiSoNyeo.Tests
             progress.Continue();
             PlayNormalTurns(Expression.Smile);
             Assert.That(progress.TryShowFirstCutIn(), Is.True, "다음 적의 최초 발동");
+        }
+
+        [Test]
+        public void FirstCutIn_IsNotRepeatedAfterDraw_ForEveryEnemy()
+        {
+            for (var stage = 0; stage < config.stages.Length; stage++)
+            {
+                if (stage > 0) progress.Continue();
+                PlayNormalTurns(Expression.Smile);
+                Assert.That(progress.TryShowFirstCutIn(), Is.True);
+
+                var matchup = progress.Enemy.uniqueMatchup;
+                var draw = ((Expression[])Enum.GetValues(typeof(Expression))).Except(matchup.winsAgainst).Except(matchup.losesTo).Single();
+                Assert.That(progress.Battle.PlayFinisher(draw), Is.EqualTo(Outcome.Draw));
+                Assert.That(progress.TryShowFirstCutIn(), Is.False);
+
+                Win();
+            }
         }
 
         [Test]

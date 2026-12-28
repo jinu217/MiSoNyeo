@@ -160,6 +160,50 @@ namespace MiSoNyeo.Tests
             Assert.That(history.Count, Is.EqualTo(1));
         }
 
+        // 미소를 내면 적이, 울상을 내면 플레이어가 턴마다 피해 1을 받는다. expectedTurn은 대사가 나오는 턴이다.
+        [TestCase(Expression.Smile, 4, 2)]
+        [TestCase(Expression.Smile, 3, 2)]
+        [TestCase(Expression.Smile, 1, 0)]
+        [TestCase(Expression.Cry, 6, 3)]
+        [TestCase(Expression.Cry, 1, 0)]
+        public void HalfHp_IsReportedOnceAndNotAtZero(Expression player, int maxHp, int expectedTurn)
+        {
+            CharacterData damaged = player == Expression.Smile ? enemy : config.player;
+            damaged.maxHp = maxHp;
+            var battle = new Battle(config, enemy, _ => Expression.Anger);
+
+            for (var turn = 1; battle.Phase == BattlePhase.Normal; turn++)
+            {
+                battle.PlayTurn(player);
+                Assert.That(battle.JustReachedHalfHp, Is.EqualTo(turn == expectedTurn ? damaged : null), $"{turn}번째 턴");
+            }
+        }
+
+        [Test]
+        public void HalfHp_IsClearedByNextDraw()
+        {
+            var battle = new Battle(config, enemy, _ => Expression.Anger);
+            battle.PlayTurn(Expression.Smile);
+            Assert.That(battle.JustReachedHalfHp, Is.EqualTo(enemy));
+
+            battle.PlayTurn(Expression.Anger);
+
+            Assert.That(battle.JustReachedHalfHp, Is.Null);
+        }
+
+        [TestCase(6, false)]
+        [TestCase(4, true)]
+        [TestCase(3, true)]
+        [TestCase(2, false)]
+        public void HalfHp_IsReportedForFinisherDamage(int playerHp, bool expected)
+        {
+            var battle = StartFinisher(playerHp);
+
+            battle.PlayFinisher(Expression.Anger);
+
+            Assert.That(battle.JustReachedHalfHp, Is.EqualTo(expected ? config.player : null));
+        }
+
         [Test]
         public void PlayFinisher_IsRejectedDuringNormalPhase()
         {

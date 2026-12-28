@@ -23,3 +23,7 @@ MonoBehaviour:
   uniqueExpressionName: "\uACBD\uBA78"
   uniqueExpressionSprite: {fileID: 0}
   uniqueExpressionLine: "\u2026\uC2DC\uC2DC\uD558\uB124."
+  startLine: "\uC4F8\uB370\uC5C6\uB294 \uB9D0\uC740 \uB410\uC5B4. \uC2DC\uC791\uD558\uC9C0."
+  halfHpLine: "\u2026\uBC29\uC2EC\uD588\uAD70."
+  winLine: "\uC608\uC0C1\uB300\uB85C\uB124."
+  loseLine: "\u2026\uD310\uB2E8\uC744 \uC798\uBABB\uD588\uC5B4."

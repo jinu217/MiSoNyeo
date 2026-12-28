@@ -55,6 +55,20 @@ namespace MiSoNyeo.Tests
         }
 
         [Test]
+        public void SituationLines_MatchDesign()
+        {
+            Assert.That(config.stages.Prepend(config.player).Select(c => new[] { c.startLine, c.halfHpLine, c.winLine, c.loseLine }), Is.EqualTo(new[]
+            {
+                new[] { "쓸데없는 말은 됐어. 시작하지.", "…방심했군.", "예상대로네.", "…판단을 잘못했어." },
+                new[] { "표정 대결? 재밌겠다! 잘 부탁해!", "어라? 나 질지도 모르겠네!", "앗, 내가 이겼다!", "에에… 벌써 끝이야?" },
+                new[] { "뭘 쳐다봐? 자신 있냐?", "이 자식이… 아직 안 끝났어!", "거봐. 상대가 안 되잖아.", "…씨, 한 번만 더 해." },
+                new[] { "어머, 우리 아가. 언니랑 놀고 싶었어?", "어머나… 예쁘게 봐줬더니 버릇이 없어졌네?", "착하지? 다음부터는 자기 분수를 아는 거야.", "후후… 다 큰 줄 알았더니, 나도 아직 멀었네." },
+                new[] { "저기… 꼭 싸워야 하는 거야?", "나… 조금 무서워졌어.", "내가… 이긴 거야?", "역시 나는 안 되는구나…" },
+                new[] { "자, 마지막 무대를 시작해 볼까?", "훌륭해. 이제야 즐거워지는군.", "아직 네게는 무대가 좁군.", "…완벽한 막내림이군." },
+            }));
+        }
+
+        [Test]
         public void Tendencies_MatchDesign()
         {
             Assert.That(config.stages.Select(e => (e.tendency, e.tendencyChance)), Is.EqualTo(new[]

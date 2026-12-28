@@ -23,6 +23,10 @@ MonoBehaviour:
   uniqueExpressionName: "\uAD11\uC18C"
   uniqueExpressionSprite: {fileID: 0}
   uniqueExpressionLine: "\uC544\uD558\uD558\uD558! \uC6C3\uC5B4\uBD10! \uC544\uB2C8\uBA74 \uC6B8\uAE30\uB77C\uB3C4 \uD558\uB358\uAC00!"
+  startLine: "\uD45C\uC815 \uB300\uACB0? \uC7AC\uBC0C\uACA0\uB2E4! \uC798 \uBD80\uD0C1\uD574!"
+  halfHpLine: "\uC5B4\uB77C? \uB098 \uC9C8\uC9C0\uB3C4 \uBAA8\uB974\uACA0\uB124!"
+  winLine: "\uC557, \uB0B4\uAC00 \uC774\uACBC\uB2E4!"
+  loseLine: "\uC5D0\uC5D0\u2026 \uBC8C\uC368 \uB05D\uC774\uC57C?"
   uniqueMatchup:
     winsAgainst: 0100000004000000i
     losesTo: 0000000003000000i
