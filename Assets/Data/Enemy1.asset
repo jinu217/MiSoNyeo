@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc39ee075aa147a479e0e20429b63fc1, type: 3}
+  m_Name: Enemy1
+  m_EditorClassIdentifier: MiSoNyeo::MiSoNyeo.EnemyData
+  displayName: "\uC801 1"
+  maxHp: 3
+  expressionSprites:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  uniqueExpressionName: "\uAD11\uC18C"
+  uniqueExpressionSprite: {fileID: 0}
+  uniqueMatchup:
+    winsAgainst: 0100000004000000i
+    losesTo: 0000000003000000i

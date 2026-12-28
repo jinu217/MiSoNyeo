@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c37837ff89996e40a1ec24589a56d31, type: 3}
+  m_Name: BattleConfig
+  m_EditorClassIdentifier: MiSoNyeo::MiSoNyeo.BattleConfig
+  basicMatchups:
+  - winsAgainst: 0100000002000000i
+    losesTo: 0300000004000000i
+  - winsAgainst: 0200000003000000i
+    losesTo: 0000000004000000i
+  - winsAgainst: 0300000004000000i
+    losesTo: 0000000001000000i
+  - winsAgainst: 0000000004000000i
+    losesTo: 0100000002000000i
+  - winsAgainst: 0000000001000000i
+    losesTo: 0200000003000000i
+  normalDamage: 1
+  uniqueDamage: 2
+  player: {fileID: 11400000, guid: 65b1abc94d5fc19478513a400ab8a240, type: 2}
+  stages:
+  - {fileID: 11400000, guid: c7643fd6cbe57544e9635a02505947ee, type: 2}
+  - {fileID: 11400000, guid: 196df54295e554b48b21c204ce28e029, type: 2}
+  - {fileID: 11400000, guid: 72118d85000fd154d83c12b2eacde634, type: 2}
+  - {fileID: 11400000, guid: f98a9b4dd56a0854ba88400323291a42, type: 2}
+  - {fileID: 11400000, guid: db3528a690dab584784327e20716f511, type: 2}
