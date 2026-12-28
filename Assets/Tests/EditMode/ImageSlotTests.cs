@@ -5,6 +5,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace MiSoNyeo.Tests
 {
@@ -77,11 +78,17 @@ namespace MiSoNyeo.Tests
             foreach (var root in scene.GetRootGameObjects())
                 if (!screen) screen = root.GetComponentInChildren<BattleScreen>(true);
             var buttons = new SerializedObject(screen).FindProperty("expressionButtons");
-            var labels = new string[buttons.arraySize];
-            for (var i = 0; i < labels.Length; i++)
-                labels[i] = ((Component)buttons.GetArrayElementAtIndex(i).objectReferenceValue).GetComponentInChildren<TMP_Text>(true).text;
+            var names = new[] { "Smile", "Anger", "Sneer", "Grief", "Neutral" };
 
-            Assert.That(labels, Is.EqualTo(new[] { "미소", "분노", "냉소", "울상", "무표정" }));
+            Assert.That(buttons.arraySize, Is.EqualTo(names.Length));
+            for (var i = 0; i < names.Length; i++)
+            {
+                var button = (Button)buttons.GetArrayElementAtIndex(i).objectReferenceValue;
+                Assert.That(button.transition, Is.EqualTo(Selectable.Transition.SpriteSwap));
+                Assert.That(button.image.sprite.name, Is.EqualTo(names[i] + "Normal"));
+                Assert.That(button.spriteState.highlightedSprite.name, Is.EqualTo(names[i] + "Hover"));
+                Assert.That(button.spriteState.pressedSprite.name, Is.EqualTo(names[i] + "Pressed"));
+            }
         }
 
         // 에디터 메모리에는 플레이 중 추가된 글자가 남으므로 저장된 파일을 읽는다.
