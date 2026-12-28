@@ -16,11 +16,11 @@ MonoBehaviour:
   maxHp: 6
   standingSprite: {fileID: 0}
   expressionSprites:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 21300000, guid: c5cd0ea47b8c9b248a17af12c7d3a2b9, type: 3}
+  - {fileID: 21300000, guid: 600c6ffd1d943d446a86720d2414683c, type: 3}
+  - {fileID: 21300000, guid: bc23038ab2d5ab047a426666ae5cc920, type: 3}
+  - {fileID: 21300000, guid: 725b9b6ebb62b6545bb7745170dc176c, type: 3}
+  - {fileID: 21300000, guid: abd802e8e94233744a9ea37ad18b1d4a, type: 3}
   uniqueExpressionName: "\uACBD\uBA78"
   uniqueExpressionSprite: {fileID: 0}
   defeatSprite: {fileID: 0}

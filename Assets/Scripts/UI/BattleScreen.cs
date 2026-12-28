@@ -462,8 +462,7 @@ namespace MiSoNyeo
                 {
                     sound.PlayPlayerVoice(Player.counterFailVoice);
                     ShowDamage();
-                    var home = fullScreen.transform.localPosition;
-                    yield return Animate(moveTime, t => fullScreen.transform.localPosition = home + (Vector3)UnityEngine.Random.insideUnitCircle * (0.3f * (1 - t)));
+                    yield return Animate(moveTime, t => SetCamera(1, 0.3f * (1 - t)));
                 }
                 if (Battle.Phase != BattlePhase.Finisher) yield break;
 

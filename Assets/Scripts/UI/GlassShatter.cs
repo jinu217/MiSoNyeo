@@ -143,7 +143,7 @@ namespace MiSoNyeo
             for (var i = 0; i < 4; i++)
             {
                 vertices[i] = corners[i] - center;
-                var pixel = corners[i] / (Vector2)image.transform.localScale * sprite.pixelsPerUnit + sprite.pivot + sprite.rect.position;
+                var pixel = (corners[i] - (Vector2)image.transform.localPosition) / (Vector2)image.transform.localScale * sprite.pixelsPerUnit + sprite.pivot + sprite.rect.position;
                 uv[i] = pixel / textureSize;
             }
 

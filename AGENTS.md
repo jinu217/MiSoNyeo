@@ -37,11 +37,12 @@
 - `QuillPointer`가 마우스 커서와 클릭 효과를 표시한다. 커서의 입력 잠금 상태는 `BattleScreen`이 정한다.
 - 효과음은 `SoundPlayer.Play(Sfx)`로 재생한다. `Sfx` 값은 기획서의 SFX 번호와 같다.
 - 음성은 캐릭터 데이터 에셋의 음성 칸에 넣고 `SoundPlayer.PlayPlayerVoice`, `PlayEnemyVoice`로 재생한다. 비어 있는 칸은 소리 없이 넘어간다.
-- 캐릭터와 배경 이미지는 `ImageSlot`으로 표시한다. 데이터 에셋의 이미지 칸이 비어 있으면 임시 이미지와 이름표가 나오고, 채우면 자리에 맞춰 표시된다.
+- 캐릭터와 배경 이미지는 `ImageSlot`으로 표시한다. 데이터 에셋의 이미지 칸이 비어 있으면 임시 이미지와 이름표가 나오고, 채우면 자리에 맞춰 표시된다. 자리에 맞춰 잘릴 때 얼굴이 보이도록 캐릭터 스프라이트의 기준점(pivot)은 얼굴에 둔다.
 
 ### 폴더
 
 - `Assets/Data/`: ScriptableObject 에셋
+- `Assets/Art/Characters/`, `Assets/Art/UI/`: 캐릭터 이미지, UI 이미지
 - `Assets/expression_battle_sfx_pack/`: 효과음
 - `Assets/voice_sfx_pack/`: 캐릭터 음성. 파일 이름은 기획서의 VOICE 번호와 같다
 - `Assets/Scripts/Data/`, `Battle/`, `UI/`: 데이터 클래스, 로직, 화면

@@ -38,7 +38,7 @@ namespace MiSoNyeo.Tests
         public void Show_ReplacesPlaceholderAndKeepsAspect(string slotName, float expectedScale)
         {
             var slot = FindSlot(slotName);
-            var image = slot.GetComponentInChildren<SpriteRenderer>(true);
+            var image = slot.Image;
             var label = slot.GetComponentInChildren<TMP_Text>(true);
             slot.Resize(new Vector2(4, 4));
 
@@ -52,32 +52,67 @@ namespace MiSoNyeo.Tests
             Assert.That((Vector2)image.transform.localScale, Is.EqualTo(Vector2.one * expectedScale));
         }
 
-        // 피격으로 얼굴이 밀려도 자리에 빈틈이 보이지 않아야 한다.
+        // 판정으로 자리 너비가 바뀌어도 얼굴 크기는 그대로이고 기준점이 자리 가운데에 있어야 한다.
+        [TestCase("EnemyFace", 5.2f)]
+        [TestCase("EnemyFace", 14f)]
+        [TestCase("PlayerFace", 5.2f)]
+        [TestCase("PlayerFace", 14f)]
+        public void Resize_KeepsFaceSizeAndCentersPivot(string slotName, float width)
+        {
+            var slot = FindSlot(slotName);
+            slot.Resize(new Vector2(9.6f, 10.8f));
+            slot.Show(sprite, "넣을 이미지");
+            var faceSize = slot.Image.bounds.size;
+
+            slot.Resize(new Vector2(width, 10.8f));
+
+            Assert.That(slot.Image.bounds.size, Is.EqualTo(faceSize));
+            Assert.That(slot.Image.transform.position, Is.EqualTo(slot.transform.position));
+        }
+
+        // 피격으로 얼굴이 밀릴 때도 크기는 그대로여야 한다.
         [TestCase(-0.6f)]
         [TestCase(0.6f)]
-        public void Nudge_KeepsSlotCoveredAndReturns(float x)
+        public void Nudge_MovesFaceAndReturns(float x)
         {
             var slot = FindSlot("EnemyFace");
-            var image = slot.GetComponentInChildren<SpriteRenderer>(true);
             slot.Resize(new Vector2(5.2f, 10.8f));
             slot.Show(sprite, "넣을 이미지");
-            var bounds = image.bounds;
-            var area = new Bounds(slot.transform.position, new Vector3(5.2f, 10.8f));
+            var bounds = slot.Image.bounds;
 
             slot.Nudge(x);
-
-            Assert.That(image.bounds.center.x, Is.EqualTo(area.center.x + x).Within(0.001f));
-            Assert.That(image.bounds.min.x, Is.LessThanOrEqualTo(area.min.x + 0.001f));
-            Assert.That(image.bounds.max.x, Is.GreaterThanOrEqualTo(area.max.x - 0.001f));
+            Assert.That(slot.Image.bounds.center.x, Is.EqualTo(bounds.center.x + x).Within(0.001f));
+            Assert.That(slot.Image.bounds.size, Is.EqualTo(bounds.size));
 
             slot.Nudge(0);
-            Assert.That(image.bounds, Is.EqualTo(bounds));
+            Assert.That(slot.Image.bounds, Is.EqualTo(bounds));
+        }
+
+        // 기준점이 얼굴에 있으면 얼굴을 가운데로 옮기되 자리에 빈틈이 없어야 한다. 이미지는 8x4로 커지고 자리는 4x4다.
+        [TestCase(0.5f, 0f)]
+        [TestCase(0.4f, 0.8f)]
+        [TestCase(0f, 2f)]
+        [TestCase(1f, -2f)]
+        public void Show_CentersPivotWithoutGap(float pivot, float expectedCenter)
+        {
+            var slot = FindSlot("FullScreen");
+            var image = slot.Image;
+            var focused = Sprite.Create(texture, new Rect(0, 0, 400, 200), new Vector2(pivot, 0.5f), 100);
+            slot.Resize(new Vector2(4, 4));
+
+            slot.Show(focused, "넣을 이미지");
+
+            Assert.That(image.bounds.center.x - slot.transform.position.x, Is.EqualTo(expectedCenter).Within(0.001f));
+            Object.DestroyImmediate(focused);
         }
 
         // 조각을 맞추면 원래 이미지가 화면에 그대로 보여야 한다. 이미지는 가로 4, 세로 2이고 자리에 맞춰 2배로 커진다.
-        [Test]
-        public void GlassShatter_PiecesCoverImageExactly()
+        [TestCase(0.5f, 0f)]
+        [TestCase(0f, 0.5f)]
+        public void GlassShatter_PiecesCoverImageExactly(float pivot, float imageCenter)
         {
+            Object.DestroyImmediate(sprite);
+            sprite = Sprite.Create(texture, new Rect(0, 0, 400, 200), new Vector2(pivot, 0.5f), 100);
             var size = new Vector2(7, 4);
             var slot = FindSlot("FullScreen");
             slot.Resize(size);
@@ -102,7 +137,7 @@ namespace MiSoNyeo.Tests
                 for (var i = 0; i < vertices.Length; i++)
                 {
                     var position = piece.transform.localPosition + vertices[i];
-                    Assert.That(mesh.uv[i].x, Is.EqualTo(position.x / 8 + 0.5f).Within(0.001f));
+                    Assert.That(mesh.uv[i].x, Is.EqualTo((position.x - imageCenter) / 8 + 0.5f).Within(0.001f));
                     Assert.That(mesh.uv[i].y, Is.EqualTo(position.y / 4 + 0.5f).Within(0.001f));
                     Assert.That(Mathf.Abs(position.x), Is.LessThanOrEqualTo(size.x / 2 + 0.001f));
                     Assert.That(Mathf.Abs(position.y), Is.LessThanOrEqualTo(size.y / 2 + 0.001f));
@@ -125,6 +160,7 @@ namespace MiSoNyeo.Tests
                 {
                     // 이미지 칸은 비워 두면 임시로 표시되고, 마스크는 분할 화면에서만 쓴다.
                     if (property.propertyType != SerializedPropertyType.ObjectReference || property.name is "titleSprite" or "endingSprite") continue;
+                    if (property.name == "backdrop" && component.name is not ("EnemyFace" or "PlayerFace" or "FullScreen")) continue;
                     if (property.name == "mask" && component.name is not ("EnemyFace" or "PlayerFace")) continue;
                     Assert.That(property.objectReferenceValue, Is.Not.Null, $"{component.name}.{property.propertyPath}");
                 }
