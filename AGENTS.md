@@ -1,3 +1,39 @@
 # MiSoNyeo
 
 - 작업 목록: 구현, 수정, 검증을 시작하기 전에 [TODO.md](TODO.md)를 읽고 그 안의 작성 규칙에 따라 담당과 상태를 갱신한다. 목록에 없는 작업은 먼저 추가한다.
+
+## 구조
+
+데이터(ScriptableObject) → 로직(일반 C#) → 화면(Canvas, SpriteRenderer) 순서로만 의존한다. 로직은 화면을 참조하지 않으며 UI와 이미지 없이 테스트할 수 있어야 한다.
+
+### 데이터: 플레이 중 바뀌지 않는 원본
+
+| 클래스 | 에셋 | 내용 |
+|---|---|---|
+| `CharacterData` | 주인공 1개 | 이름, 최대 체력, 기본 표정 이미지, 고유 표정의 이름·이미지·대사, 상황별 대사(전투 시작, 체력 50% 이하, 승리, 패배) |
+| `EnemyData : CharacterData` | 적 5개 | 고유 표정 상성, AI 경향과 확률, 필살기 재대결 대사 |
+| `BattleConfig` | 1개 | 기본 상성표, 피해량, 주인공, 스테이지 순서(`EnemyData` 목록) |
+
+### 로직: 일반 C# 클래스
+
+| 클래스 | 역할 |
+|---|---|
+| `ExpressionJudge` | 기본·고유 표정의 승·패·무 판정 |
+| `Battle` | 체력, 턴 진행, 필살기 대결 전환 |
+| `EnemyAI` | 선택 기록을 보고 표정 선택 |
+| `StageProgress` | 다음 스테이지, 재도전, 자동 저장, 최종 이벤트 진입 |
+
+현재 체력, 턴 상태, 선택 기록은 이 객체들의 인스턴스 필드에 둔다. Play Mode 도메인 리로드가 꺼져 있어 static 값과 ScriptableObject에 쓴 값은 다음 실행까지 남는다.
+
+### 화면
+
+- 전투 씬 1개를 쓰고 스테이지가 바뀌면 `EnemyData`만 교체한다.
+- UI는 모두 Canvas(uGUI, TextMesh Pro)로 만든다. 캐릭터와 배경은 SpriteRenderer를 쓴다.
+- `BattleScreen`이 버튼 입력을 `Battle`에 전달하고 결과를 표시한다.
+
+### 폴더
+
+- `Assets/Data/`: ScriptableObject 에셋
+- `Assets/Scripts/Data/`, `Battle/`, `UI/`: 데이터 클래스, 로직, 화면
+- `Assets/Tests/EditMode/`: 로직 테스트
+- 어셈블리 정의는 `Assets/Scripts/`와 `Assets/Tests/EditMode/`에 하나씩 둔다.
