@@ -11,7 +11,6 @@ namespace MiSoNyeo
 
         readonly BattleConfig config;
         readonly Func<EnemyData, IReadOnlyList<Turn>, Expression> chooseEnemyExpression;
-        int cutInShownStage = -1;
 
         public int StageIndex { get; private set; }
         public Battle Battle { get; private set; }
@@ -44,15 +43,6 @@ namespace MiSoNyeo
                 PlayerPrefs.Save();
             }
             StartBattle();
-        }
-
-        /// <summary>적 고유 표정의 최초 컷인을 보여줄 차례면 true. 적마다 한 번뿐이며 재도전해도 반복하지 않는다.</summary>
-        public bool TryShowFirstCutIn()
-        {
-            if (Battle.Phase != BattlePhase.Finisher || cutInShownStage == StageIndex) return false;
-
-            cutInShownStage = StageIndex;
-            return true;
         }
 
         public void UseUniqueExpression()

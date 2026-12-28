@@ -227,12 +227,8 @@ namespace MiSoNyeo
         {
             turnGuide.text = "피니시";
             ShowUniqueExpression();
-            if (progress.TryShowFirstCutIn())
-            {
-                yield return Animate(moveTime, t => fullScreen.transform.localScale = Vector3.one * Mathf.Lerp(0.3f, 1, t));
-                yield return Talk(Enemy.uniqueExpressionLine, null);
-            }
-            else yield return Talk("(재도전 시 짧은 대사 자리)", null);
+            yield return Animate(moveTime, t => fullScreen.transform.localScale = Vector3.one * Mathf.Lerp(0.3f, 1, t));
+            yield return Talk(Enemy.uniqueExpressionLine, null);
 
             while (true)
             {

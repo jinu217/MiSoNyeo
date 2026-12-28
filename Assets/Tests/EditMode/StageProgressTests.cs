@@ -174,42 +174,6 @@ namespace MiSoNyeo.Tests
         }
 
         [Test]
-        public void FirstCutIn_IsShownOncePerEnemyEvenAfterRetry()
-        {
-            Assert.That(progress.TryShowFirstCutIn(), Is.False, "일반 전투");
-            PlayNormalTurns(Expression.Smile);
-            Assert.That(progress.TryShowFirstCutIn(), Is.True, "최초 발동");
-            progress.Battle.PlayFinisher(progress.Enemy.uniqueMatchup.winsAgainst[0]);
-            Assert.That(progress.TryShowFirstCutIn(), Is.False, "같은 전투의 재대결");
-
-            LoseInFinisher();
-            progress.Continue();
-            PlayNormalTurns(Expression.Smile);
-            Assert.That(progress.TryShowFirstCutIn(), Is.False, "스테이지 재도전");
-
-            Win();
-            progress.Continue();
-            PlayNormalTurns(Expression.Smile);
-            Assert.That(progress.TryShowFirstCutIn(), Is.True, "다음 적의 최초 발동");
-        }
-
-        [Test]
-        public void FirstCutIn_IsNotRepeatedAfterDraw_ForEveryEnemy()
-        {
-            for (var stage = 0; stage < config.stages.Length; stage++)
-            {
-                if (stage > 0) progress.Continue();
-                PlayNormalTurns(Expression.Smile);
-                Assert.That(progress.TryShowFirstCutIn(), Is.True);
-
-                Assert.That(progress.Battle.PlayFinisher(FinisherDraw()), Is.EqualTo(Outcome.Draw));
-                Assert.That(progress.TryShowFirstCutIn(), Is.False);
-
-                Win();
-            }
-        }
-
-        [Test]
         public void HalfHp_IsReportedAgainAfterRetry()
         {
             for (var attempt = 0; attempt < 2; attempt++)
