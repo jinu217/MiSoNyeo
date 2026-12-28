@@ -18,11 +18,7 @@ namespace MiSoNyeo
         [SerializeField] QuillPointer pointer;
         [SerializeField] SoundPlayer sound;
 
-        [Header("타이틀")]
-        [SerializeField] ImageSlot title;
-        [SerializeField] Sprite titleSprite;
-        [SerializeField] Button startButton;
-        [Tooltip("체력, 대사, 전투 버튼 전체. 타이틀에서는 숨긴다.")]
+        [Tooltip("체력, 턴 표시, 전투 버튼 전체. 엔딩에서는 숨긴다.")]
         [SerializeField] GameObject battleUI;
 
         [Header("기본 대치")]
@@ -143,7 +139,6 @@ namespace MiSoNyeo
         {
             view = Camera.main;
             screenSize = new Vector2(view.aspect, 1) * (view.orthographicSize * 2);
-            title.Resize(screenSize);
             background.Resize(screenSize);
             fullScreen.Resize(screenSize);
 
@@ -156,7 +151,6 @@ namespace MiSoNyeo
                     SelectButton();
                 });
             }
-            startButton.onClick.AddListener(SelectButton);
             uniqueButton.onClick.AddListener(SelectButton);
             retryButton.onClick.AddListener(SelectButton);
             dialogue.onClick.AddListener(() => clicked = true);
@@ -170,16 +164,19 @@ namespace MiSoNyeo
 
         IEnumerator Start()
         {
-            title.Show(titleSprite, "타이틀 화면");
-            battleUI.SetActive(false);
-            startButton.gameObject.SetActive(true);
-            yield return WaitForClick();
-            yield return Fade(1);
-            title.Hide();
-            startButton.gameObject.SetActive(false);
-            battleUI.SetActive(true);
+            // 타이틀의 암전에서 이어진다.
+            pointer.Locked = true;
+            fade.color = Color.black;
+            fade.gameObject.SetActive(true);
 
-            if (!StageProgress.HasSave) yield return PlayTutorial();
+            var startOver = StageProgress.StartOver || !StageProgress.HasSave;
+            StageProgress.StartOver = false;
+            if (startOver)
+            {
+                yield return PlayTutorial();
+                // 연습 대결 도중에 나가도 이전 진행은 남도록 본선에 들어갈 때 지운다.
+                StageProgress.ClearSave();
+            }
             progress = new StageProgress(config, new EnemyAI(config, new System.Random()).Choose);
             var isRetry = false;
             while (true)

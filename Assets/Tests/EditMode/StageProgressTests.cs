@@ -225,6 +225,19 @@ namespace MiSoNyeo.Tests
             Assert.That(PlayerPrefs.GetInt(StageProgress.SaveKey), Is.EqualTo(0));
         }
 
+        [Test]
+        public void ClearSave_StartsFromFirstStage()
+        {
+            Win();
+            progress.Continue();
+
+            StageProgress.ClearSave();
+            Assert.That(StageProgress.HasSave, Is.False);
+            StartGame();
+
+            Assert.That(progress.StageIndex, Is.EqualTo(0));
+        }
+
         // 엔딩 이후의 시작 위치는 기획서에 따로 없어 '가장 최근 도달한 스테이지'를 그대로 따른다.
         [Test]
         public void Restart_AfterEnding_ResumesFromBoss()

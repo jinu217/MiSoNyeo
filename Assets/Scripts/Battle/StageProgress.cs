@@ -24,6 +24,15 @@ namespace MiSoNyeo
         /// <summary>본선에 들어간 적이 있는지. 없으면 프롤로그부터 시작한다.</summary>
         public static bool HasSave => PlayerPrefs.HasKey(SaveKey);
 
+        /// <summary>저장이 있어도 프롤로그부터 시작할지. 타이틀이 전투 씬을 열기 직전에 정하고, 전투 씬이 읽은 뒤 끈다.</summary>
+        public static bool StartOver { get; set; }
+
+        // 도메인 리로드가 꺼져 있어, 씬 전환 도중 플레이를 멈추면 값이 다음 실행까지 남는다.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStartOver() => StartOver = false;
+
+        public static void ClearSave() => PlayerPrefs.DeleteKey(SaveKey);
+
         /// <summary>저장된 스테이지의 시작부터 재개한다. 저장이 없으면 첫 스테이지다.</summary>
         public StageProgress(BattleConfig config, Func<EnemyData, IReadOnlyList<Turn>, Expression> chooseEnemyExpression)
         {

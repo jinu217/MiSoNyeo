@@ -14,7 +14,7 @@ namespace MiSoNyeo
         [SerializeField] Sprite normalSprite;
         [SerializeField] Sprite hoverSprite;
         [SerializeField] Sprite lockedSprite;
-        [Tooltip("화면 전체를 덮는 대화창 버튼. 버튼 위로 치지 않는다.")]
+        [Tooltip("화면 전체를 덮는 대화창 버튼. 버튼 위로 치지 않는다. 대화창이 없는 씬에서는 비워 둔다.")]
         [SerializeField] Button dialogue;
         [SerializeField] SoundPlayer sound;
 
@@ -26,7 +26,7 @@ namespace MiSoNyeo
 
         readonly List<RaycastResult> hits = new();
         PointerEventData pointerData;
-        Button hovered;
+        Selectable hovered;
 
         /// <summary>연출 중이라 입력을 받지 않는 상태</summary>
         public bool Locked { get; set; }
@@ -44,22 +44,22 @@ namespace MiSoNyeo
             // Screen Space - Overlay 캔버스라 화면 좌표를 그대로 쓴다.
             var position = mouse.position.ReadValue();
             quill.transform.position = position;
-            var button = Locked ? null : FindButton(position);
+            var button = Locked ? null : FindSelectable(position);
             if (button && button != hovered) sound.Play(Sfx.ButtonHover);
             hovered = button;
             quill.sprite = Locked ? lockedSprite : button ? hoverSprite : normalSprite;
             if (mouse.leftButton.wasPressedThisFrame) StartCoroutine(ShowSigil(position));
         }
 
-        Button FindButton(Vector2 position)
+        Selectable FindSelectable(Vector2 position)
         {
             pointerData ??= new PointerEventData(EventSystem.current);
             pointerData.position = position;
             EventSystem.current.RaycastAll(pointerData, hits);
             if (hits.Count == 0) return null;
 
-            var button = hits[0].gameObject.GetComponentInParent<Button>();
-            return button == dialogue ? null : button;
+            var selectable = hits[0].gameObject.GetComponentInParent<Selectable>();
+            return selectable && selectable.IsInteractable() && selectable != dialogue ? selectable : null;
         }
 
         IEnumerator ShowSigil(Vector2 position)

@@ -160,19 +160,23 @@ namespace MiSoNyeo.Tests
             Assert.That(area, Is.EqualTo(size.x * size.y).Within(0.01f));
         }
 
-        [Test]
-        public void BattleScreen_HasAllReferences()
+        [TestCase("Battle")]
+        [TestCase("Title")]
+        public void Scene_HasAllReferences(string sceneName)
         {
+            EditorSceneManager.ClosePreviewScene(scene);
+            scene = EditorSceneManager.OpenPreviewScene($"Assets/Scenes/{sceneName}.unity");
             foreach (var root in scene.GetRootGameObjects())
             foreach (var component in root.GetComponentsInChildren<MonoBehaviour>(true))
             {
-                if (component is not (BattleScreen or ImageSlot or QuillPointer or SoundPlayer or SplitSpark or GlassShatter or FocusLines)) continue;
+                if (component is not (BattleScreen or ImageSlot or QuillPointer or SoundPlayer or SplitSpark or GlassShatter or FocusLines or TitleScreen or VolumePanel)) continue;
 
                 var property = new SerializedObject(component).GetIterator();
                 while (property.NextVisible(true))
                 {
                     // 이미지 칸은 비워 두면 임시로 표시되고, 마스크는 분할 화면에서만 쓴다.
-                    if (property.propertyType != SerializedPropertyType.ObjectReference || property.name is "titleSprite" or "endingSprite") continue;
+                    if (property.propertyType != SerializedPropertyType.ObjectReference || property.name == "endingSprite") continue;
+                    if (property.name == "dialogue" && sceneName == "Title") continue;
                     if (property.name == "mask" && component.name is not ("EnemyFace" or "PlayerFace")) continue;
                     Assert.That(property.objectReferenceValue, Is.Not.Null, $"{component.name}.{property.propertyPath}");
                 }
@@ -216,10 +220,13 @@ namespace MiSoNyeo.Tests
         }
 
         // 에디터 메모리에는 플레이 중 추가된 글자가 남으므로 저장된 파일을 읽는다.
-        [Test]
-        public void Font_HasAllBattleTextCharacters()
+        [TestCase("Battle")]
+        [TestCase("Title")]
+        public void Font_HasAllTextCharacters(string sceneName)
         {
-            var texts = "우세열세무승부상성 판정표정을 선택하세요피니시TURN 0123456789/";
+            EditorSceneManager.ClosePreviewScene(scene);
+            scene = EditorSceneManager.OpenPreviewScene($"Assets/Scenes/{sceneName}.unity");
+            var texts = "우세열세무승부상성 판정표정을 선택하세요피니시TURN 0123456789/%";
             foreach (var root in scene.GetRootGameObjects())
             foreach (var text in root.GetComponentsInChildren<TMP_Text>(true))
                 texts += text.text;
