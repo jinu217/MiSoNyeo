@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MiSoNyeo::MiSoNyeo.EnemyData
   displayName: "\uC801 2"
   maxHp: 4
+  standingSprite: {fileID: 0}
   expressionSprites:
   - {fileID: 0}
   - {fileID: 0}
@@ -22,11 +23,27 @@ MonoBehaviour:
   - {fileID: 0}
   uniqueExpressionName: "\uACA9\uB178"
   uniqueExpressionSprite: {fileID: 0}
+  defeatSprite: {fileID: 0}
   uniqueExpressionLine: "\uC6B8\uB4E0 \uC785\uC744 \uB2E4\uBB3C\uB4E0 \uC0C1\uAD00\uC5C6\uC5B4!"
   startLine: "\uBB58 \uCCD0\uB2E4\uBD10? \uC790\uC2E0 \uC788\uB0D0?"
   halfHpLine: "\uC774 \uC790\uC2DD\uC774\u2026 \uC544\uC9C1 \uC548 \uB05D\uB0AC\uC5B4!"
   winLine: "\uAC70\uBD10. \uC0C1\uB300\uAC00 \uC548 \uB418\uC796\uC544."
   loseLine: "\u2026\uC528, \uD55C \uBC88\uB9CC \uB354 \uD574."
+  background: {fileID: 0}
+  beforeBattle:
+  - isPlayer: 0
+    text: "\uB531 \uBD10\uB3C4 \uC7AC\uC218 \uC5C6\uAC8C \uC0DD\uACBC\uB124."
+  - isPlayer: 1
+    text: "\uAC70\uC6B8 \uBCF4\uACE0 \uD558\uB294 \uB9D0\uC774\uC57C?"
+  - isPlayer: 0
+    text: "\u2026\uB108 \uC624\uB298 \uC81C\uB300\uB85C \uAC78\uB838\uB2E4."
+  afterBattle:
+  - isPlayer: 0
+    text: "\uC544, \uC874\uB098 \uBD84\uD558\uB124\u2026"
+  - isPlayer: 1
+    text: "\uC785\uB9CC\uD07C \uC2E4\uB825\uB3C4 \uC88B\uC558\uC73C\uBA74 \uC774\uACBC\uC744 \uD150\uB370."
+  - isPlayer: 0
+    text: "\uAEBC\uC838, \uC528\uBC1C."
   uniqueMatchup:
     winsAgainst: 0000000002000000i
     losesTo: 0300000004000000i

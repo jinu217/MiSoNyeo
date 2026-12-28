@@ -59,10 +59,15 @@ namespace MiSoNyeo
         [SerializeField] Button uniqueButton;
         [SerializeField] Button retryButton;
 
+        [Header("장면 전환")]
+        [Tooltip("화면 전체를 덮는 검은 이미지")]
+        [SerializeField] Image fade;
+
         [Header("연출 시간(초)")]
         [SerializeField] float revealTime = 0.7f;
         [SerializeField] float moveTime = 0.3f;
         [SerializeField] float closeUpTime = 1f;
+        [SerializeField] float fadeTime = 0.5f;
 
         StageProgress progress;
         Vector2 screenSize;
@@ -102,22 +107,29 @@ namespace MiSoNyeo
             battleUI.SetActive(false);
             startButton.gameObject.SetActive(true);
             yield return WaitForClick();
+            yield return Fade(1);
             title.Hide();
             startButton.gameObject.SetActive(false);
             battleUI.SetActive(true);
 
             progress = new StageProgress(config, new EnemyAI(config, new System.Random()).Choose);
+            var isRetry = false;
             while (true)
             {
                 ShowStage();
+                yield return Fade(0);
+                if (!isRetry) yield return Talk(Enemy.beforeBattle);
                 yield return PlayBattle();
+                if (Battle.Phase == BattlePhase.Won) yield return Talk(Enemy.afterBattle);
                 if (progress.IsCleared) break;
 
-                if (Battle.Phase == BattlePhase.Lost)
+                isRetry = Battle.Phase == BattlePhase.Lost;
+                if (isRetry)
                 {
                     retryButton.gameObject.SetActive(true);
                     yield return WaitForClick();
                 }
+                yield return Fade(1);
                 progress.Continue();
             }
             yield return PlayEnding();
@@ -213,7 +225,10 @@ namespace MiSoNyeo
 
             ShowFullScreen(Player, Player.uniqueExpressionSprite, $"{Player.uniqueExpressionName} 컷인");
             yield return Talk(null, Player.uniqueExpressionLine);
-            fullScreen.Show(endingSprite, "엔딩");
+            yield return Fade(1);
+            battleUI.SetActive(false);
+            fullScreen.Show(endingSprite, "엔딩\n새로운 천하제일미의 탄생");
+            yield return Fade(0);
         }
 
         IEnumerator WaitForExpression()
@@ -237,6 +252,14 @@ namespace MiSoNyeo
                 yield return null;
             }
             apply(1);
+        }
+
+        IEnumerator Fade(float alpha)
+        {
+            fade.gameObject.SetActive(true);
+            var from = fade.color.a;
+            yield return Animate(fadeTime, t => fade.color = new Color(0, 0, 0, Mathf.Lerp(from, alpha, t)));
+            fade.gameObject.SetActive(alpha > 0);
         }
 
         void MoveSplitLine(float x)

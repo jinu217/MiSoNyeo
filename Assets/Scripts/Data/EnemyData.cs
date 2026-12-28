@@ -19,6 +19,10 @@ namespace MiSoNyeo
         [Tooltip("대결 장소 배경")]
         public Sprite background;
 
+        [Header("전투 전후 대화 장면")]
+        public DialogueLine[] beforeBattle;
+        public DialogueLine[] afterBattle;
+
         [Tooltip("고유 표정 기준. Loses To가 플레이어의 카운터 표정이다.")]
         public Matchup uniqueMatchup;
 
