@@ -138,9 +138,8 @@ namespace MiSoNyeo
         void Awake()
         {
             view = Camera.main;
-            screenSize = new Vector2(view.aspect, 1) * (view.orthographicSize * 2);
-            background.Resize(screenSize);
-            fullScreen.Resize(screenSize);
+            screenSize.y = view.orthographicSize * 2;
+            FitScreen();
 
             for (var i = 0; i < expressionButtons.Length; i++)
             {
@@ -154,6 +153,20 @@ namespace MiSoNyeo
             uniqueButton.onClick.AddListener(SelectButton);
             retryButton.onClick.AddListener(SelectButton);
             dialogue.onClick.AddListener(() => clicked = true);
+        }
+
+        void Update()
+        {
+            // 플레이 중에 창 크기나 전체 화면이 바뀌면 화면 비율도 바뀐다.
+            if (!Mathf.Approximately(screenSize.x, screenSize.y * view.aspect)) FitScreen();
+        }
+
+        void FitScreen()
+        {
+            screenSize.x = screenSize.y * view.aspect;
+            background.Resize(screenSize);
+            fullScreen.Resize(screenSize);
+            if (split.activeSelf) MoveSplitLine(splitLine.localPosition.x);
         }
 
         void SelectButton()
@@ -516,7 +529,11 @@ namespace MiSoNyeo
             yield return PlayFinish();
             yield return Fade(1);
             battleUI.SetActive(false);
+            // 암전 속에서 왕관을 쓰고, 폭발과 함께 왕좌가 드러난다.
+            sound.Play(Sfx.Crown);
+            yield return new WaitForSeconds(closeUpTime);
             fullScreen.Show(endingSprite, "엔딩\n새로운 천하제일미의 탄생");
+            sound.Play(Sfx.Explosion);
             yield return Fade(0);
         }
 
@@ -576,13 +593,18 @@ namespace MiSoNyeo
             playerFace.transform.localPosition = new Vector3((x + half) / 2, 0);
             enemyFace.Resize(new Vector2(half + x, screenSize.y));
             playerFace.Resize(new Vector2(half - x, screenSize.y));
-            PlaceAbove(enemyChoiceText.transform, enemyFace.transform);
-            PlaceAbove(playerChoiceText.transform, playerFace.transform);
+            PlaceAbove(enemyChoiceText.rectTransform, enemyFace.transform);
+            PlaceAbove(playerChoiceText.rectTransform, playerFace.transform);
         }
 
-        /// <summary>UI를 월드에 있는 대상과 같은 가로 위치에 둔다.</summary>
-        void PlaceAbove(Transform ui, Transform target) =>
-            ui.position = new Vector3(view.WorldToScreenPoint(target.position).x, ui.position.y);
+        /// <summary>UI를 월드에 있는 대상과 같은 가로 위치에 둔다. 화면 크기가 바뀌어도 어긋나지 않게 앵커로 맞춘다.</summary>
+        void PlaceAbove(RectTransform ui, Transform target)
+        {
+            var x = target.localPosition.x / screenSize.x + 0.5f;
+            ui.anchorMin = new Vector2(x, ui.anchorMin.y);
+            ui.anchorMax = new Vector2(x, ui.anchorMax.y);
+            ui.anchoredPosition = new Vector2(0, ui.anchoredPosition.y);
+        }
 
         void ShowUniqueExpression() => ShowFullScreen(Enemy, Enemy.uniqueExpressionSprite, $"{Enemy.uniqueExpressionName} 컷인");
 

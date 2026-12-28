@@ -1686,7 +1686,7 @@ MonoBehaviour:
   resultPlaque: {fileID: 619229882}
   resultText: {fileID: 1932884278}
   fullScreen: {fileID: 63376810}
-  endingSprite: {fileID: 0}
+  endingSprite: {fileID: 21300000, guid: 1c2eb0745b4908444999d41fd41ee2ee, type: 3}
   glass: {fileID: 1227211404}
   focusLines: {fileID: 663067667}
   finishZoom: 0.72
