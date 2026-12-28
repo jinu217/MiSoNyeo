@@ -157,9 +157,17 @@ namespace MiSoNyeo
             {
                 ShowStage();
                 yield return Fade(0);
-                if (!isRetry) yield return Talk(Enemy.beforeBattle);
+                if (!isRetry)
+                {
+                    sound.PlayEnemyVoice(Enemy.beforeBattleVoice);
+                    yield return Talk(Enemy.beforeBattle);
+                }
                 yield return PlayBattle();
-                if (Battle.Phase == BattlePhase.Won) yield return Talk(Enemy.afterBattle);
+                if (Battle.Phase == BattlePhase.Won)
+                {
+                    sound.PlayEnemyVoice(Enemy.afterBattleVoice);
+                    yield return Talk(Enemy.afterBattle);
+                }
                 if (progress.IsCleared) break;
 
                 isRetry = Battle.Phase == BattlePhase.Lost;
@@ -184,10 +192,13 @@ namespace MiSoNyeo
 
             ShowStage();
             yield return Fade(0);
+            sound.PlayEnemyVoice(Enemy.beforeBattleVoice);
             yield return Talk(Enemy.beforeBattle);
+            sound.PlayPlayerVoice(Player.startVoice);
             yield return PlayCutIn(startCutIn, Sfx.BattleStart);
             for (var turn = 1; !tutorial.IsWon; turn++) yield return PlayTutorialStep(turn);
             yield return PlayCutIn(winCutIn, Sfx.Victory);
+            sound.PlayEnemyVoice(Enemy.afterBattleVoice);
             yield return Talk(Enemy.afterBattle);
             yield return Fade(1);
             tutorial = null;
@@ -199,6 +210,7 @@ namespace MiSoNyeo
             var step = tutorial.Step;
             enemyStanding.Show(Enemy.expressionSprites[(int)step.expression], $"{Enemy.displayName}\n{ExpressionNames[(int)step.expression]}");
             ShowTurn(number, "");
+            sound.PlayEnemyVoice(config.tutorial.guideVoice);
             yield return Talk(step.lines);
 
             var highlighted = step.highlightChart ? new[] { matchupChart } : expressionButtons.Select(b => b.transform).ToArray();
@@ -215,11 +227,13 @@ namespace MiSoNyeo
                 {
                     ShowTurn(number, "상성 판정");
                     yield return ShowJudgement(turn);
+                    sound.PlayEnemyVoice(config.tutorial.correctVoice);
                     yield return Talk(config.tutorial.correctLine, null);
                     yield break;
                 }
                 ShowTurn(number, "");
                 sound.Play(Sfx.WrongChoice);
+                sound.PlayEnemyVoice(config.tutorial.wrongVoice);
                 yield return Talk(turn.outcome == Outcome.Draw ? config.tutorial.drawLine : config.tutorial.wrongLine, null);
             }
         }
@@ -240,6 +254,8 @@ namespace MiSoNyeo
 
         void ShowStage()
         {
+            // 앞 장면의 음성이 새 상대의 대사까지 이어지지 않게 한다.
+            sound.StopVoices();
             background.Show(Enemy.background, $"{Enemy.displayName} 대결 장소 배경");
             enemyStanding.Show(Enemy.standingSprite, $"{Enemy.displayName}\n상반신");
             playerStanding.Show(Player.standingSprite, $"{Player.displayName}\n뒷모습");
@@ -258,7 +274,10 @@ namespace MiSoNyeo
         IEnumerator PlayBattle()
         {
             yield return PlayCutIn(startCutIn, Sfx.BattleStart);
-            yield return Talk(Enemy.startLine, Player.startLine);
+            sound.PlayEnemyVoice(Enemy.startVoice);
+            yield return Talk(Enemy.startLine, null);
+            sound.PlayPlayerVoice(Player.startVoice);
+            yield return Talk(null, Player.startLine);
 
             for (var turn = 1; Battle.Phase == BattlePhase.Normal; turn++) yield return PlayTurn(turn);
             if (Battle.Phase == BattlePhase.Finisher) yield return PlayFinisher();
@@ -267,6 +286,8 @@ namespace MiSoNyeo
             var won = Battle.Phase == BattlePhase.Won;
             yield return PlayCutIn(won ? winCutIn : loseCutIn, won ? Sfx.Victory : null);
             ShowFullScreen(won ? Enemy : Player, won ? Enemy.defeatSprite : Player.defeatSprite, "패배 전용 표정");
+            if (won) sound.PlayEnemyVoice(Enemy.defeatVoice);
+            else sound.PlayPlayerVoice(Player.defeatVoice);
             yield return new WaitForSeconds(closeUpTime);
             yield return Talk(won ? Enemy.loseLine : Enemy.winLine, won ? Player.winLine : Player.loseLine);
             fullScreen.Hide();
@@ -280,6 +301,7 @@ namespace MiSoNyeo
             yield return ShowJudgement(Battle.PlayTurn(choice));
 
             var half = Battle.JustReachedHalfHp;
+            if (half == Enemy) sound.PlayEnemyVoice(Enemy.halfHpVoice);
             if (half) yield return Talk(half == Enemy ? half.halfHpLine : null, half == Player ? half.halfHpLine : null);
         }
 
@@ -295,6 +317,7 @@ namespace MiSoNyeo
             resultPlaque.SetActive(false);
             splitUI.SetActive(true);
             sound.Play(Sfx.FaceReveal);
+            sound.PlayPlayerVoice(Player.revealVoice);
             yield return new WaitForSeconds(revealTime);
 
             // 중앙선이 진 쪽으로 밀린다.
@@ -303,7 +326,10 @@ namespace MiSoNyeo
             yield return Animate(moveTime, t => MoveSplitLine(Mathf.Lerp(0, target, t)));
             if (turn.outcome != Outcome.Draw)
             {
-                sound.Play(turn.outcome == Outcome.Win ? Sfx.EnemyHit : Sfx.PlayerHit);
+                var won = turn.outcome == Outcome.Win;
+                sound.Play(won ? Sfx.EnemyHit : Sfx.PlayerHit);
+                sound.PlayPlayerVoice(won ? Player.turnWinVoice : Player.hitVoice);
+                sound.PlayEnemyVoice(won ? Enemy.hitVoice : Enemy.turnWinVoice);
                 ShowDamage();
                 // 튜토리얼에는 필살기 대결이 없다.
                 if (Battle.Phase == BattlePhase.Finisher && tutorial == null) sound.Play(Sfx.FinisherStart);
@@ -321,6 +347,7 @@ namespace MiSoNyeo
             ShowUniqueExpression();
             yield return Animate(moveTime, t => fullScreen.transform.localScale = Vector3.one * Mathf.Lerp(0.3f, 1, t));
             sound.Play(Sfx.FinisherCutIn);
+            sound.PlayEnemyVoice(Enemy.uniqueExpressionVoice);
             yield return Talk(Enemy.uniqueExpressionLine, null);
 
             while (true)
@@ -331,8 +358,10 @@ namespace MiSoNyeo
 
                 var outcome = Battle.PlayFinisher(choice);
                 sound.Play(outcome == Outcome.Win ? Sfx.CounterSuccess : outcome == Outcome.Lose ? Sfx.CounterFail : Sfx.FinisherDraw);
+                if (outcome == Outcome.Win) sound.PlayPlayerVoice(Player.counterSuccessVoice);
                 if (outcome == Outcome.Lose)
                 {
+                    sound.PlayPlayerVoice(Player.counterFailVoice);
                     ShowDamage();
                     var home = fullScreen.transform.localPosition;
                     yield return Animate(moveTime, t => fullScreen.transform.localPosition = home + (Vector3)UnityEngine.Random.insideUnitCircle * (0.3f * (1 - t)));
@@ -354,6 +383,7 @@ namespace MiSoNyeo
             uniquePanel.SetActive(false);
 
             sound.Play(Sfx.UniqueUse);
+            sound.PlayPlayerVoice(Player.uniqueExpressionVoice);
             ShowFullScreen(Player, Player.uniqueExpressionSprite, $"{Player.uniqueExpressionName} 컷인");
             yield return Talk(null, Player.uniqueExpressionLine);
             yield return Fade(1);

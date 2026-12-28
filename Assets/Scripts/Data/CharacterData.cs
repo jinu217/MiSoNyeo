@@ -26,5 +26,17 @@ namespace MiSoNyeo
         [TextArea] public string halfHpLine;
         [TextArea] public string winLine;
         [TextArea] public string loseLine;
+
+        [Header("음성 (비어 있으면 소리 없이 넘어간다)")]
+        public AudioClip startVoice;
+        [Tooltip("일반 턴에서 이겼을 때")] public AudioClip turnWinVoice;
+        [Tooltip("일반 턴에서 맞았을 때")] public AudioClip hitVoice;
+        public AudioClip uniqueExpressionVoice;
+        public AudioClip defeatVoice;
+
+        [Header("주인공만 쓰는 음성")]
+        [Tooltip("일반 턴에서 표정을 공개할 때")] public AudioClip revealVoice;
+        public AudioClip counterSuccessVoice;
+        public AudioClip counterFailVoice;
     }
 }

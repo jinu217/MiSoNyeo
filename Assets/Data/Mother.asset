@@ -29,6 +29,14 @@ MonoBehaviour:
   halfHpLine: 
   winLine: 
   loseLine: 
+  startVoice: {fileID: 0}
+  turnWinVoice: {fileID: 0}
+  hitVoice: {fileID: 0}
+  uniqueExpressionVoice: {fileID: 0}
+  defeatVoice: {fileID: 0}
+  revealVoice: {fileID: 0}
+  counterSuccessVoice: {fileID: 0}
+  counterFailVoice: {fileID: 0}
   background: {fileID: 0}
   beforeBattle:
   - isPlayer: 0
@@ -50,6 +58,9 @@ MonoBehaviour:
     text: "\uB450\uACE0 \uBCF4\uC138\uC694. \uC81C\uAC00 \uAF2D \uCC9C\uD558\uC81C\uC77C\uBBF8\uAC00 \uB420 \uD14C\uB2C8\uAE4C."
   - isPlayer: 0
     text: "\uADF8\uB798. \uC774\uC655 \uB098\uAC00\uB294 \uAC70, \uC9C0\uACE0 \uB3CC\uC544\uC62C \uC0DD\uAC01\uC740 \uD558\uC9C0 \uB9D0\uB834."
+  beforeBattleVoice: {fileID: 0}
+  halfHpVoice: {fileID: 0}
+  afterBattleVoice: {fileID: 0}
   finisherDrawLine: 
   finisherFailLine: 
   uniqueMatchup:
@@ -90,3 +101,6 @@ MonoBehaviour:
   correctLine: "\uD760. \uAE30\uBCF8\uC740 \uC54C\uACE0 \uC788\uAD6C\uB098."
   wrongLine: "\uADF8 \uD45C\uC815\uC744 \uC65C \uC120\uD0DD\uD588\uB2C8? \uC0C1\uC131\uD45C\uB97C \uB2E4\uC2DC \uBCF4\uB834."
   drawLine: "\uAC19\uC740 \uD45C\uC815\uC774\uC796\uB2C8. \uB2E4\uC2DC."
+  guideVoice: {fileID: 0}
+  correctVoice: {fileID: 0}
+  wrongVoice: {fileID: 0}

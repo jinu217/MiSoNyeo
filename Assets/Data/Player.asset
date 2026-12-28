@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MiSoNyeo::MiSoNyeo.CharacterData
   displayName: "\uC8FC\uC778\uACF5"
   maxHp: 6
+  standingSprite: {fileID: 0}
   expressionSprites:
   - {fileID: 0}
   - {fileID: 0}
@@ -22,8 +23,17 @@ MonoBehaviour:
   - {fileID: 0}
   uniqueExpressionName: "\uACBD\uBA78"
   uniqueExpressionSprite: {fileID: 0}
+  defeatSprite: {fileID: 0}
   uniqueExpressionLine: "\u2026\uC2DC\uC2DC\uD558\uB124."
   startLine: "\uC4F8\uB370\uC5C6\uB294 \uB9D0\uC740 \uB410\uC5B4. \uC2DC\uC791\uD558\uC9C0."
   halfHpLine: "\u2026\uBC29\uC2EC\uD588\uAD70."
   winLine: "\uC608\uC0C1\uB300\uB85C\uB124."
   loseLine: "\u2026\uD310\uB2E8\uC744 \uC798\uBABB\uD588\uC5B4."
+  startVoice: {fileID: 8300000, guid: f446e561e6c0cfd48a1d8348568a8059, type: 3}
+  turnWinVoice: {fileID: 8300000, guid: 798df2bb4272bb9489f41af7ecaa4f20, type: 3}
+  hitVoice: {fileID: 8300000, guid: fd73c93975987834fb02dce13481062d, type: 3}
+  uniqueExpressionVoice: {fileID: 8300000, guid: 1dc37c87d2efd914c9c8e8477bc77544, type: 3}
+  defeatVoice: {fileID: 8300000, guid: 51de903b13b25a34090494fec07d3386, type: 3}
+  revealVoice: {fileID: 8300000, guid: 2e444ac7a653c52408cae46a593a9f89, type: 3}
+  counterSuccessVoice: {fileID: 8300000, guid: 5d2bcb67c479dcf4583a4eb00702cb28, type: 3}
+  counterFailVoice: {fileID: 8300000, guid: 7bd3a20f532beec46a106dd3acd1e9ab, type: 3}

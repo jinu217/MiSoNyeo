@@ -23,6 +23,11 @@ namespace MiSoNyeo
         public DialogueLine[] beforeBattle;
         public DialogueLine[] afterBattle;
 
+        [Header("적만 쓰는 음성")]
+        public AudioClip beforeBattleVoice;
+        public AudioClip halfHpVoice;
+        public AudioClip afterBattleVoice;
+
         [Header("필살기 대결을 반복할 때의 대사")]
         [TextArea] public string finisherDrawLine;
         [Tooltip("주인공이 카운터에 실패하고 살아남았을 때. 카운터 표정의 단서를 준다.")]

@@ -27,5 +27,9 @@ namespace MiSoNyeo
         [TextArea] public string correctLine;
         [TextArea] public string wrongLine;
         [TextArea] public string drawLine;
+
+        [Tooltip("단계마다 표정을 안내할 때")] public AudioClip guideVoice;
+        public AudioClip correctVoice;
+        [Tooltip("패배 상성과 무승부")] public AudioClip wrongVoice;
     }
 }

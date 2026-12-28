@@ -1,6 +1,7 @@
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 
 namespace MiSoNyeo.Tests
 {
@@ -105,6 +106,35 @@ namespace MiSoNyeo.Tests
                 new[] { "훌륭하군. 하지만 자네만의 아름다움은 아직 보지 못했어.", "그래? 그럼 마지막으로 보여줄게." },
             }));
             Assert.That(scenes.SelectMany(s => s.Select((l, i) => l.isPlayer == (i % 2 == 1))), Is.All.True);
+        }
+
+        // 아직 받지 못한 음성은 파일과 칸이 모두 비어 있어야 한다. 파일을 넣고 연결하지 않으면 실패한다.
+        [Test]
+        public void Voices_AreInDesignNumberOrder()
+        {
+            var player = config.player;
+            AssertVoices("P", player.startVoice, player.revealVoice, player.turnWinVoice, player.hitVoice,
+                player.counterSuccessVoice, player.counterFailVoice, player.defeatVoice, player.uniqueExpressionVoice);
+
+            for (var i = 0; i < config.stages.Length; i++)
+            {
+                var enemy = config.stages[i];
+                AssertVoices($"E{i + 1}", enemy.beforeBattleVoice, enemy.startVoice, enemy.turnWinVoice, enemy.hitVoice,
+                    enemy.halfHpVoice, enemy.uniqueExpressionVoice, enemy.defeatVoice, enemy.afterBattleVoice);
+            }
+
+            var mother = config.tutorial;
+            AssertVoices("M", mother.beforeBattleVoice, mother.guideVoice, mother.wrongVoice, mother.correctVoice,
+                mother.hitVoice, mother.afterBattleVoice);
+        }
+
+        static void AssertVoices(string character, params AudioClip[] voices)
+        {
+            for (var i = 0; i < voices.Length; i++)
+            {
+                var path = $"Assets/voice_sfx_pack/VOICE_{character}_{i + 1:00}.mp3";
+                Assert.That(voices[i], Is.EqualTo(AssetDatabase.LoadAssetAtPath<AudioClip>(path)), path);
+            }
         }
 
         [Test]
