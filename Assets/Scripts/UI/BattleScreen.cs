@@ -55,6 +55,13 @@ namespace MiSoNyeo
         [SerializeField] ImageSlot fullScreen;
         [SerializeField] Sprite endingSprite;
 
+        [Header("피니시")]
+        [SerializeField] GlassShatter glass;
+        [SerializeField] FocusLines focusLines;
+        [Tooltip("패배 표정이 나오는 순간의 카메라 크기 비율. 여기서 1까지 줌아웃한다.")]
+        [SerializeField, Range(0.3f, 1)] float finishZoom = 0.72f;
+        [SerializeField] float finishShake = 0.46f;
+
         [Header("체력")]
         [SerializeField] TMP_Text enemyName;
         [SerializeField] TMP_Text playerName;
@@ -109,6 +116,11 @@ namespace MiSoNyeo
         [SerializeField] float moveTime = 0.3f;
         [SerializeField] float closeUpTime = 1f;
         [SerializeField] float fadeTime = 0.5f;
+        [Tooltip("피니시: 히트 스톱 → 암전 → 균열 → 파쇄와 절규 → 패배 표정 유지(Close Up Time)")]
+        [SerializeField] float finishStopTime = 0.12f;
+        [SerializeField] float blackoutTime = 0.2f;
+        [SerializeField] float crackTime = 0.7f;
+        [SerializeField] float screamTime = 1.2f;
         [Tooltip("대사 한 글자가 나오는 간격")]
         [SerializeField] float typeTime = 0.04f;
         [Tooltip("튜토리얼에서 강조한 대상이 커졌다 작아지는 주기")]
@@ -298,14 +310,24 @@ namespace MiSoNyeo
 
             for (var turn = 1; Battle.Phase == BattlePhase.Normal; turn++) yield return PlayTurn(turn);
             if (Battle.Phase == BattlePhase.Finisher) yield return PlayFinisher();
-            turnGuide.text = "";
 
             var won = Battle.Phase == BattlePhase.Won;
+            if (won)
+            {
+                // 최종 보스의 피니시는 경멸을 쓴 뒤에 나온다.
+                if (!progress.IsCleared) yield return PlayFinish();
+                yield return Fade(1);
+                fullScreen.Hide();
+            }
+            turnGuide.text = "";
+            if (won) yield return Fade(0);
             yield return PlayCutIn(won ? winCutIn : loseCutIn, won ? Sfx.Victory : null);
-            ShowFullScreen(won ? Enemy : Player, won ? Enemy.defeatSprite : Player.defeatSprite, "패배 전용 표정");
-            if (won) sound.PlayEnemyVoice(Enemy.defeatVoice);
-            else sound.PlayPlayerVoice(Player.defeatVoice);
-            yield return new WaitForSeconds(closeUpTime);
+            if (!won)
+            {
+                ShowDefeat(Player);
+                sound.PlayPlayerVoice(Player.defeatVoice);
+                yield return new WaitForSeconds(closeUpTime);
+            }
             yield return Talk(won ? Enemy.loseLine : Enemy.winLine, won ? Player.winLine : Player.loseLine);
             fullScreen.Hide();
         }
@@ -394,17 +416,21 @@ namespace MiSoNyeo
         /// <summary>화면이 흔들리고 진 쪽 얼굴이 밀렸다 돌아오며, 방금 줄어든 체력 칸이 깜빡인다.</summary>
         IEnumerator PlayHit(ImageSlot loser, int side, Image lostPip)
         {
-            var home = view.transform.position;
-            var zoom = view.orthographicSize;
             yield return Animate(resultTime, t =>
             {
                 var power = Mathf.Max(0, 1 - t * resultTime / shakeTime);
-                view.transform.position = home + (Vector3)(UnityEngine.Random.insideUnitCircle * (shakeSize * power));
-                // 흔들리는 만큼 당겨서 화면 밖이 보이지 않게 한다.
-                view.orthographicSize = zoom - shakeSize * power;
+                SetCamera(1, shakeSize * power);
                 loser.Nudge(side * recoil * power);
                 lostPip.color = t < 1 && (int)(t * 6) % 2 == 0 ? Color.white : EmptyPip;
             });
+        }
+
+        /// <summary>zoom이 1보다 작으면 확대한다. 흔들리는 만큼 더 당겨서 화면 밖이 보이지 않게 한다.</summary>
+        void SetCamera(float zoom, float shake)
+        {
+            var offset = UnityEngine.Random.insideUnitCircle * shake;
+            view.transform.position = new Vector3(offset.x, offset.y, view.transform.position.z);
+            view.orthographicSize = screenSize.y / 2 * zoom - shake;
         }
 
         /// <summary>화면 전환용 이미지를 하얗게 켠다. 0이면 끈다.</summary>
@@ -446,6 +472,36 @@ namespace MiSoNyeo
             }
         }
 
+        /// <summary>적의 필살기 표정이 유리처럼 깨지고 그 뒤에서 패배 표정이 드러난다.</summary>
+        IEnumerator PlayFinish()
+        {
+            yield return new WaitForSeconds(finishStopTime);
+            fade.color = Color.black;
+            fade.gameObject.SetActive(true);
+            yield return new WaitForSeconds(blackoutTime);
+
+            ShowUniqueExpression();
+            glass.Build(fullScreen.Image, screenSize);
+            glass.gameObject.SetActive(true);
+            ShowFlash(0);
+            sound.Play(Sfx.GlassCrack);
+            yield return Animate(crackTime, glass.Crack);
+
+            ShowDefeat(Enemy);
+            focusLines.gameObject.SetActive(true);
+            sound.Play(Sfx.GlassShatter);
+            sound.PlayEnemyVoice(Enemy.defeatVoice);
+            yield return Animate(screamTime, t =>
+            {
+                glass.Fly(t * screamTime);
+                focusLines.Strength = 1 - t;
+                SetCamera(Mathf.Lerp(finishZoom, 1, 1 - (1 - t) * (1 - t)), finishShake * (1 - t));
+            });
+            glass.gameObject.SetActive(false);
+            focusLines.gameObject.SetActive(false);
+            yield return new WaitForSeconds(closeUpTime);
+        }
+
         IEnumerator PlayEnding()
         {
             turnGuide.text = "피니시";
@@ -459,6 +515,7 @@ namespace MiSoNyeo
             sound.PlayPlayerVoice(Player.uniqueExpressionVoice);
             ShowFullScreen(Player, Player.uniqueExpressionSprite, $"{Player.uniqueExpressionName} 컷인");
             yield return Talk(null, Player.uniqueExpressionLine);
+            yield return PlayFinish();
             yield return Fade(1);
             battleUI.SetActive(false);
             fullScreen.Show(endingSprite, "엔딩\n새로운 천하제일미의 탄생");
@@ -530,6 +587,8 @@ namespace MiSoNyeo
             ui.position = new Vector3(view.WorldToScreenPoint(target.position).x, ui.position.y);
 
         void ShowUniqueExpression() => ShowFullScreen(Enemy, Enemy.uniqueExpressionSprite, $"{Enemy.uniqueExpressionName} 컷인");
+
+        void ShowDefeat(CharacterData character) => ShowFullScreen(character, character.defeatSprite, "패배 전용 표정");
 
         void ShowFullScreen(CharacterData character, Sprite sprite, string imageName) =>
             fullScreen.Show(sprite, $"{character.displayName}\n{imageName}");

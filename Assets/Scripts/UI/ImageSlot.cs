@@ -18,6 +18,8 @@ namespace MiSoNyeo
 
         [SerializeField] Vector2 size;
 
+        public SpriteRenderer Image => image;
+
         public void Show(Sprite sprite, string imageName)
         {
             image.sprite = sprite ? sprite : placeholder;

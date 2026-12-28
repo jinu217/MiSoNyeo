@@ -74,13 +74,51 @@ namespace MiSoNyeo.Tests
             Assert.That(image.bounds, Is.EqualTo(bounds));
         }
 
+        // 조각을 맞추면 원래 이미지가 화면에 그대로 보여야 한다. 이미지는 가로 4, 세로 2이고 자리에 맞춰 2배로 커진다.
+        [Test]
+        public void GlassShatter_PiecesCoverImageExactly()
+        {
+            var size = new Vector2(7, 4);
+            var slot = FindSlot("FullScreen");
+            slot.Resize(size);
+            slot.Show(sprite, "넣을 이미지");
+            GlassShatter glass = null;
+            foreach (var root in scene.GetRootGameObjects())
+                if (!glass) glass = root.GetComponentInChildren<GlassShatter>(true);
+
+            glass.Build(slot.Image, size);
+
+            var area = 0f;
+            var pieces = glass.GetComponentsInChildren<MeshFilter>(true);
+            foreach (var piece in pieces)
+            {
+                var mesh = piece.sharedMesh;
+                var vertices = mesh.vertices;
+                for (var i = 0; i < mesh.triangles.Length; i += 3)
+                {
+                    Vector3 a = vertices[mesh.triangles[i]], b = vertices[mesh.triangles[i + 1]], c = vertices[mesh.triangles[i + 2]];
+                    area += Vector3.Cross(b - a, c - a).magnitude / 2;
+                }
+                for (var i = 0; i < vertices.Length; i++)
+                {
+                    var position = piece.transform.localPosition + vertices[i];
+                    Assert.That(mesh.uv[i].x, Is.EqualTo(position.x / 8 + 0.5f).Within(0.001f));
+                    Assert.That(mesh.uv[i].y, Is.EqualTo(position.y / 4 + 0.5f).Within(0.001f));
+                    Assert.That(Mathf.Abs(position.x), Is.LessThanOrEqualTo(size.x / 2 + 0.001f));
+                    Assert.That(Mathf.Abs(position.y), Is.LessThanOrEqualTo(size.y / 2 + 0.001f));
+                }
+                Object.DestroyImmediate(mesh);
+            }
+            Assert.That(area, Is.EqualTo(size.x * size.y).Within(0.01f));
+        }
+
         [Test]
         public void BattleScreen_HasAllReferences()
         {
             foreach (var root in scene.GetRootGameObjects())
             foreach (var component in root.GetComponentsInChildren<MonoBehaviour>(true))
             {
-                if (component is not (BattleScreen or ImageSlot or QuillPointer or SoundPlayer or SplitSpark)) continue;
+                if (component is not (BattleScreen or ImageSlot or QuillPointer or SoundPlayer or SplitSpark or GlassShatter or FocusLines)) continue;
 
                 var property = new SerializedObject(component).GetIterator();
                 while (property.NextVisible(true))

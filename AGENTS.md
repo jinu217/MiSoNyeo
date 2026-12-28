@@ -33,6 +33,7 @@
 - UI는 모두 Canvas(uGUI, TextMesh Pro)로 만든다. 캐릭터와 배경은 SpriteRenderer를 쓴다.
 - `BattleScreen`이 버튼 입력을 `Battle`에 전달하고 결과를 표시한다.
 - `SplitSpark`가 분할 화면에서 대치하는 동안 분할선의 스파크를 그린다. 켜고 끄는 시점은 `BattleScreen`이 정한다.
+- `GlassShatter`가 피니시에서 적의 필살기 표정에 금을 내고 조각으로 깨뜨리며, `FocusLines`가 집중선을 그린다. 둘 다 이미지 파일 없이 코드로 그린다.
 - `QuillPointer`가 마우스 커서와 클릭 효과를 표시한다. 커서의 입력 잠금 상태는 `BattleScreen`이 정한다.
 - 효과음은 `SoundPlayer.Play(Sfx)`로 재생한다. `Sfx` 값은 기획서의 SFX 번호와 같다.
 - 음성은 캐릭터 데이터 에셋의 음성 칸에 넣고 `SoundPlayer.PlayPlayerVoice`, `PlayEnemyVoice`로 재생한다. 비어 있는 칸은 소리 없이 넘어간다.
