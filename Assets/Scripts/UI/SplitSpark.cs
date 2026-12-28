@@ -10,11 +10,11 @@ namespace MiSoNyeo
         [Tooltip("왼쪽으로 어긋난 색, 가운데, 오른쪽으로 어긋난 색 순서")]
         [SerializeField] LineRenderer[] lines;
         [SerializeField] float height = 11f;
-        [SerializeField] float width = 0.35f;
-        [SerializeField] float separation = 0.12f;
-        [SerializeField] float noise = 0.08f;
+        [SerializeField] float width = 0.2f;
+        [SerializeField] float separation = 0.06f;
+        [SerializeField] float noise = 0.045f;
         [Tooltip("모양이 바뀌는 간격(초)")]
-        [SerializeField] float interval = 0.03f;
+        [SerializeField] float interval = 0.05f;
 
         readonly float[] shape = new float[PointCount];
         float nextTime;

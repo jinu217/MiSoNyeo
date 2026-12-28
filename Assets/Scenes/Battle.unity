@@ -1767,7 +1767,7 @@ MonoBehaviour:
   uniqueButton: {fileID: 23008939}
   retryButton: {fileID: 1740502438}
   fade: {fileID: 513582866}
-  flashAlpha: 0.7
+  flashAlpha: 0.25
   slideTime: 0.15
   clashTime: 0.5
   hitStopTime: 0.08
@@ -4231,10 +4231,10 @@ MonoBehaviour:
   - {fileID: 1269303967}
   - {fileID: 1444443848}
   height: 11
-  width: 0.35
-  separation: 0.12
-  noise: 0.08
-  interval: 0.03
+  width: 0.2
+  separation: 0.06
+  noise: 0.045
+  interval: 0.05
 --- !u!4 &1029772611
 Transform:
   m_ObjectHideFlags: 0
@@ -6275,7 +6275,7 @@ LineRenderer:
   - {x: 0, y: 5.5, z: 0}
   m_Parameters:
     serializedVersion: 3
-    widthMultiplier: 0.06
+    widthMultiplier: 0.042
     widthCurve:
       serializedVersion: 2
       m_Curve:
@@ -6293,8 +6293,8 @@ LineRenderer:
       m_RotationOrder: 4
     colorGradient:
       serializedVersion: 2
-      key0: {r: 1, g: 0.98039216, b: 0.9019608, a: 1}
-      key1: {r: 1, g: 0.98039216, b: 0.9019608, a: 1}
+      key0: {r: 1, g: 0.98039216, b: 0.9019608, a: 0.7490196}
+      key1: {r: 1, g: 0.98039216, b: 0.9019608, a: 0.7490196}
       key2: {r: 0, g: 0, b: 0, a: 0}
       key3: {r: 0, g: 0, b: 0, a: 0}
       key4: {r: 0, g: 0, b: 0, a: 0}
@@ -6829,7 +6829,7 @@ LineRenderer:
   - {x: 0, y: 5.5, z: 0}
   m_Parameters:
     serializedVersion: 3
-    widthMultiplier: 0.07
+    widthMultiplier: 0.05
     widthCurve:
       serializedVersion: 2
       m_Curve:
@@ -6847,8 +6847,8 @@ LineRenderer:
       m_RotationOrder: 4
     colorGradient:
       serializedVersion: 2
-      key0: {r: 0.2509804, g: 0.9019608, b: 1, a: 0.8509804}
-      key1: {r: 0.2509804, g: 0.9019608, b: 1, a: 0.8509804}
+      key0: {r: 0.2509804, g: 0.9019608, b: 1, a: 0.5019608}
+      key1: {r: 0.2509804, g: 0.9019608, b: 1, a: 0.5019608}
       key2: {r: 0, g: 0, b: 0, a: 0}
       key3: {r: 0, g: 0, b: 0, a: 0}
       key4: {r: 0, g: 0, b: 0, a: 0}
@@ -7401,7 +7401,7 @@ LineRenderer:
   - {x: 0, y: 5.5, z: 0}
   m_Parameters:
     serializedVersion: 3
-    widthMultiplier: 0.07
+    widthMultiplier: 0.05
     widthCurve:
       serializedVersion: 2
       m_Curve:
@@ -7419,8 +7419,8 @@ LineRenderer:
       m_RotationOrder: 4
     colorGradient:
       serializedVersion: 2
-      key0: {r: 1, g: 0.2509804, b: 0.4509804, a: 0.8509804}
-      key1: {r: 1, g: 0.2509804, b: 0.4509804, a: 0.8509804}
+      key0: {r: 1, g: 0.2509804, b: 0.4509804, a: 0.5019608}
+      key1: {r: 1, g: 0.2509804, b: 0.4509804, a: 0.5019608}
       key2: {r: 0, g: 0, b: 0, a: 0}
       key3: {r: 0, g: 0, b: 0, a: 0}
       key4: {r: 0, g: 0, b: 0, a: 0}

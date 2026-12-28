@@ -95,7 +95,7 @@ namespace MiSoNyeo
         [Tooltip("화면 전체를 덮는 검은 이미지")]
         [SerializeField] Image fade;
         [Tooltip("판정 순간 섬광의 세기")]
-        [SerializeField, Range(0, 1)] float flashAlpha = 0.7f;
+        [SerializeField, Range(0, 1)] float flashAlpha = 0.25f;
 
         [Header("연출 시간(초)")]
         [Tooltip("일반 턴: 얼굴 등장 → 대치 → 히트 스톱 → 분할선 이동 → 결과. 합해서 1~2초가 되게 한다.")]
