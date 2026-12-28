@@ -69,6 +69,9 @@ namespace MiSoNyeo.Tests
         }
 
         [Test]
+        public void BossName_MatchesDesign() => Assert.That(config.stages[^1].displayName, Is.EqualTo("챔피언"));
+
+        [Test]
         public void SituationLines_MatchDesign()
         {
             Assert.That(config.stages.Prepend(config.player).Select(c => new[] { c.startLine, c.halfHpLine, c.winLine, c.loseLine }), Is.EqualTo(new[]

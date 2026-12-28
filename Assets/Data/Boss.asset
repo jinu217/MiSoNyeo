@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bc39ee075aa147a479e0e20429b63fc1, type: 3}
   m_Name: Boss
   m_EditorClassIdentifier: MiSoNyeo::MiSoNyeo.EnemyData
-  displayName: "\uCD5C\uC885 \uBCF4\uC2A4"
+  displayName: "\uCC54\uD53C\uC5B8"
   maxHp: 6
   standingSprite: {fileID: 0}
   expressionSprites:
