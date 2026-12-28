@@ -57,6 +57,12 @@ namespace MiSoNyeo
         [SerializeField] TMP_Text turnText;
         [SerializeField] TMP_Text turnGuide;
 
+        [Header("전투 컷인")]
+        [SerializeField] Image cutIn;
+        [SerializeField] Sprite startCutIn;
+        [SerializeField] Sprite winCutIn;
+        [SerializeField] Sprite loseCutIn;
+
         [Header("대화창")]
         [Tooltip("화면 전체를 덮는 버튼. 어디를 눌러도 다음 대사로 넘어간다.")]
         [SerializeField] Button dialogue;
@@ -169,6 +175,7 @@ namespace MiSoNyeo
 
         IEnumerator PlayBattle()
         {
+            yield return PlayCutIn(startCutIn);
             yield return Talk(Enemy.startLine, Player.startLine);
 
             for (var turn = 1; Battle.Phase == BattlePhase.Normal; turn++) yield return PlayTurn(turn);
@@ -176,6 +183,7 @@ namespace MiSoNyeo
             turnGuide.text = "";
 
             var won = Battle.Phase == BattlePhase.Won;
+            yield return PlayCutIn(won ? winCutIn : loseCutIn);
             ShowFullScreen(won ? Enemy : Player, won ? Enemy.defeatSprite : Player.defeatSprite, "패배 전용 표정");
             yield return new WaitForSeconds(closeUpTime);
             yield return Talk(won ? Enemy.loseLine : Enemy.winLine, won ? Player.winLine : Player.loseLine);
@@ -291,6 +299,20 @@ namespace MiSoNyeo
             var from = fade.color.a;
             yield return Animate(fadeTime, t => fade.color = new Color(0, 0, 0, Mathf.Lerp(from, alpha, t)));
             fade.gameObject.SetActive(alpha > 0);
+        }
+
+        /// <summary>왼쪽에서 들어와 잠시 멈췄다가 오른쪽으로 나간다.</summary>
+        IEnumerator PlayCutIn(Sprite sprite)
+        {
+            var width = ((RectTransform)cutIn.canvas.transform).rect.width;
+            var rect = cutIn.rectTransform;
+            rect.localScale = Vector3.one * (width / rect.rect.width);
+            cutIn.sprite = sprite;
+            cutIn.gameObject.SetActive(true);
+            yield return Animate(moveTime, t => rect.anchoredPosition = new Vector2(Mathf.Lerp(-width, 0, t), 0));
+            yield return new WaitForSeconds(closeUpTime);
+            yield return Animate(moveTime, t => rect.anchoredPosition = new Vector2(Mathf.Lerp(0, width, t), 0));
+            cutIn.gameObject.SetActive(false);
         }
 
         void MoveSplitLine(float x)
