@@ -1558,6 +1558,7 @@ MonoBehaviour:
   - {fileID: 1208784256}
   - {fileID: 1815686147}
   - {fileID: 1220777058}
+  matchupChart: {fileID: 487040716}
   uniquePanel: {fileID: 2093785329}
   uniqueButton: {fileID: 23008939}
   retryButton: {fileID: 1740502438}
@@ -1567,6 +1568,8 @@ MonoBehaviour:
   closeUpTime: 1
   fadeTime: 0.5
   typeTime: 0.04
+  highlightTime: 0.8
+  highlightScale: 1.08
 --- !u!4 &406643701
 Transform:
   m_ObjectHideFlags: 0
@@ -4309,7 +4312,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 446170341}
-  m_Father: {fileID: 1821431179}
+  m_Father: {fileID: 1183686491}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -5388,6 +5391,7 @@ RectTransform:
   - {fileID: 1821431179}
   - {fileID: 491509880}
   - {fileID: 513582868}
+  - {fileID: 1131982309}
   - {fileID: 1765768105}
   - {fileID: 1900587694}
   m_Father: {fileID: 0}
@@ -7976,7 +7980,6 @@ RectTransform:
   - {fileID: 930053213}
   - {fileID: 2093785330}
   - {fileID: 1740502435}
-  - {fileID: 1131982309}
   - {fileID: 1076895260}
   - {fileID: 1891046236}
   m_Father: {fileID: 1183686491}

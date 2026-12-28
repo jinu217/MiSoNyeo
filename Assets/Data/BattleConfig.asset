@@ -26,6 +26,7 @@ MonoBehaviour:
   normalDamage: 1
   uniqueDamage: 2
   player: {fileID: 11400000, guid: 65b1abc94d5fc19478513a400ab8a240, type: 2}
+  tutorial: {fileID: 11400000, guid: 1eba3afac6831e94cb070e88a4a24965, type: 2}
   stages:
   - {fileID: 11400000, guid: c7643fd6cbe57544e9635a02505947ee, type: 2}
   - {fileID: 11400000, guid: 196df54295e554b48b21c204ce28e029, type: 2}

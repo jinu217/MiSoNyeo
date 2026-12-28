@@ -212,6 +212,19 @@ namespace MiSoNyeo.Tests
             }
         }
 
+        // 저장이 없을 때만 프롤로그를 보여주므로 본선에 들어가면 이기기 전이라도 저장한다.
+        [Test]
+        public void EnteringFirstStage_IsSaved()
+        {
+            PlayerPrefs.DeleteKey(StageProgress.SaveKey);
+            Assert.That(StageProgress.HasSave, Is.False);
+
+            StartGame();
+
+            Assert.That(StageProgress.HasSave, Is.True);
+            Assert.That(PlayerPrefs.GetInt(StageProgress.SaveKey), Is.EqualTo(0));
+        }
+
         // 엔딩 이후의 시작 위치는 기획서에 따로 없어 '가장 최근 도달한 스테이지'를 그대로 따른다.
         [Test]
         public void Restart_AfterEnding_ResumesFromBoss()

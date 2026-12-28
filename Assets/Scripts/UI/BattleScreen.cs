@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -76,6 +77,7 @@ namespace MiSoNyeo
         [SerializeField] GameObject expressionPanel;
         [Tooltip("미소, 분노, 냉소, 울상, 무표정 순서")]
         [SerializeField] Button[] expressionButtons;
+        [SerializeField] Transform matchupChart;
         [Tooltip("고유 표정 버튼과 안내 문구 전체")]
         [SerializeField] GameObject uniquePanel;
         [SerializeField] Button uniqueButton;
@@ -92,15 +94,20 @@ namespace MiSoNyeo
         [SerializeField] float fadeTime = 0.5f;
         [Tooltip("대사 한 글자가 나오는 간격")]
         [SerializeField] float typeTime = 0.04f;
+        [Tooltip("튜토리얼에서 강조한 대상이 커졌다 작아지는 주기")]
+        [SerializeField] float highlightTime = 0.8f;
+        [SerializeField] float highlightScale = 1.08f;
 
+        // 튜토리얼 중에만 있고, 본선에서는 progress를 쓴다.
+        Tutorial tutorial;
         StageProgress progress;
         Camera view;
         Vector2 screenSize;
         bool clicked;
         Expression choice;
 
-        Battle Battle => progress.Battle;
-        EnemyData Enemy => progress.Enemy;
+        Battle Battle => tutorial != null ? tutorial.Battle : progress.Battle;
+        EnemyData Enemy => tutorial != null ? config.tutorial : progress.Enemy;
         CharacterData Player => config.player;
 
         void Awake()
@@ -143,6 +150,7 @@ namespace MiSoNyeo
             startButton.gameObject.SetActive(false);
             battleUI.SetActive(true);
 
+            if (!StageProgress.HasSave) yield return PlayTutorial();
             progress = new StageProgress(config, new EnemyAI(config, new System.Random()).Choose);
             var isRetry = false;
             while (true)
@@ -165,6 +173,69 @@ namespace MiSoNyeo
                 if (!isRetry) sound.Play(Sfx.StageChange);
             }
             yield return PlayEnding();
+        }
+
+        IEnumerator PlayTutorial()
+        {
+            tutorial = new Tutorial(config);
+            dialogue.gameObject.SetActive(true);
+            foreach (var line in config.tutorial.narration) yield return Say("", line);
+            dialogue.gameObject.SetActive(false);
+
+            ShowStage();
+            yield return Fade(0);
+            yield return Talk(Enemy.beforeBattle);
+            yield return PlayCutIn(startCutIn, Sfx.BattleStart);
+            for (var turn = 1; !tutorial.IsWon; turn++) yield return PlayTutorialStep(turn);
+            yield return PlayCutIn(winCutIn, Sfx.Victory);
+            yield return Talk(Enemy.afterBattle);
+            yield return Fade(1);
+            tutorial = null;
+            sound.Play(Sfx.StageChange);
+        }
+
+        IEnumerator PlayTutorialStep(int number)
+        {
+            var step = tutorial.Step;
+            enemyStanding.Show(Enemy.expressionSprites[(int)step.expression], $"{Enemy.displayName}\n{ExpressionNames[(int)step.expression]}");
+            ShowTurn(number, "");
+            yield return Talk(step.lines);
+
+            var highlighted = step.highlightChart ? new[] { matchupChart } : expressionButtons.Select(b => b.transform).ToArray();
+            while (true)
+            {
+                ShowTurn(number, "표정을 선택하세요");
+                var highlight = StartCoroutine(Highlight(highlighted));
+                yield return WaitForExpression();
+                StopCoroutine(highlight);
+                SetScale(highlighted, 1);
+
+                var turn = tutorial.PlayTurn(choice);
+                if (turn.outcome == Outcome.Win)
+                {
+                    ShowTurn(number, "상성 판정");
+                    yield return ShowJudgement(turn);
+                    yield return Talk(config.tutorial.correctLine, null);
+                    yield break;
+                }
+                ShowTurn(number, "");
+                sound.Play(Sfx.WrongChoice);
+                yield return Talk(turn.outcome == Outcome.Draw ? config.tutorial.drawLine : config.tutorial.wrongLine, null);
+            }
+        }
+
+        IEnumerator Highlight(Transform[] targets)
+        {
+            for (var time = 0f; ; time += Time.deltaTime)
+            {
+                SetScale(targets, Mathf.Lerp(1, highlightScale, Mathf.PingPong(time * 2 / highlightTime, 1)));
+                yield return null;
+            }
+        }
+
+        static void SetScale(Transform[] targets, float scale)
+        {
+            foreach (var target in targets) target.localScale = Vector3.one * scale;
         }
 
         void ShowStage()
@@ -206,8 +277,14 @@ namespace MiSoNyeo
             ShowTurn(number, "표정을 선택하세요");
             yield return WaitForExpression();
             ShowTurn(number, "상성 판정");
-            var turn = Battle.PlayTurn(choice);
+            yield return ShowJudgement(Battle.PlayTurn(choice));
 
+            var half = Battle.JustReachedHalfHp;
+            if (half) yield return Talk(half == Enemy ? half.halfHpLine : null, half == Player ? half.halfHpLine : null);
+        }
+
+        IEnumerator ShowJudgement(Turn turn)
+        {
             enemyFace.Show(Enemy.expressionSprites[(int)turn.enemy], $"{Enemy.displayName}\n{ExpressionNames[(int)turn.enemy]}");
             playerFace.Show(Player.expressionSprites[(int)turn.player], $"{Player.displayName}\n{ExpressionNames[(int)turn.player]}");
             enemyChoiceText.text = ExpressionNames[(int)turn.enemy];
@@ -228,16 +305,14 @@ namespace MiSoNyeo
             {
                 sound.Play(turn.outcome == Outcome.Win ? Sfx.EnemyHit : Sfx.PlayerHit);
                 ShowDamage();
-                if (Battle.Phase == BattlePhase.Finisher) sound.Play(Sfx.FinisherStart);
+                // 튜토리얼에는 필살기 대결이 없다.
+                if (Battle.Phase == BattlePhase.Finisher && tutorial == null) sound.Play(Sfx.FinisherStart);
             }
             resultPlaque.SetActive(true);
             yield return new WaitForSeconds(revealTime);
             split.SetActive(false);
             splitUI.SetActive(false);
             turnGuide.text = "";
-
-            var half = Battle.JustReachedHalfHp;
-            if (half) yield return Talk(half == Enemy ? half.halfHpLine : null, half == Player ? half.halfHpLine : null);
         }
 
         IEnumerator PlayFinisher()
@@ -394,16 +469,17 @@ namespace MiSoNyeo
         {
             dialogue.gameObject.SetActive(true);
             foreach (var line in lines)
-            {
-                if (line.text == null) continue;
-
-                speakerName.text = (line.isPlayer ? Player : Enemy).displayName;
-                dialogueLine.text = line.text;
-                yield return TypeLine();
-                yield return WaitForClick();
-                sound.Play(Sfx.DialogueNext);
-            }
+                if (line.text != null) yield return Say((line.isPlayer ? Player : Enemy).displayName, line.text);
             dialogue.gameObject.SetActive(false);
+        }
+
+        IEnumerator Say(string speaker, string line)
+        {
+            speakerName.text = speaker;
+            dialogueLine.text = line;
+            yield return TypeLine();
+            yield return WaitForClick();
+            sound.Play(Sfx.DialogueNext);
         }
 
         IEnumerator TypeLine()

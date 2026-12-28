@@ -21,6 +21,9 @@ namespace MiSoNyeo
         public bool CanUseUniqueExpression => IsCleared && !IsEnding;
         public bool IsEnding { get; private set; }
 
+        /// <summary>본선에 들어간 적이 있는지. 없으면 프롤로그부터 시작한다.</summary>
+        public static bool HasSave => PlayerPrefs.HasKey(SaveKey);
+
         /// <summary>저장된 스테이지의 시작부터 재개한다. 저장이 없으면 첫 스테이지다.</summary>
         public StageProgress(BattleConfig config, Func<EnemyData, IReadOnlyList<Turn>, Expression> chooseEnemyExpression)
         {
@@ -36,12 +39,7 @@ namespace MiSoNyeo
             if (IsCleared || Battle.Phase is not (BattlePhase.Won or BattlePhase.Lost))
                 throw new InvalidOperationException($"다음 전투를 시작할 수 없는 상태: 스테이지 {StageIndex}, {Battle.Phase}");
 
-            if (Battle.Phase == BattlePhase.Won)
-            {
-                StageIndex++;
-                PlayerPrefs.SetInt(SaveKey, StageIndex);
-                PlayerPrefs.Save();
-            }
+            if (Battle.Phase == BattlePhase.Won) StageIndex++;
             StartBattle();
         }
 
@@ -54,6 +52,8 @@ namespace MiSoNyeo
 
         void StartBattle()
         {
+            PlayerPrefs.SetInt(SaveKey, StageIndex);
+            PlayerPrefs.Save();
             var enemy = Enemy;
             Battle = new Battle(config, enemy, turns => chooseEnemyExpression(enemy, turns));
         }

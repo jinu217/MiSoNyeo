@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3efbe4a68ca2b9c4588470b3efbed953, type: 3}
+  m_Name: Mother
+  m_EditorClassIdentifier: MiSoNyeo::MiSoNyeo.TutorialData
+  displayName: "\uC5B4\uBA38\uB2C8"
+  maxHp: 2
+  standingSprite: {fileID: 0}
+  expressionSprites:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  uniqueExpressionName: 
+  uniqueExpressionSprite: {fileID: 0}
+  defeatSprite: {fileID: 0}
+  uniqueExpressionLine: 
+  startLine: 
+  halfHpLine: 
+  winLine: 
+  loseLine: 
+  background: {fileID: 0}
+  beforeBattle:
+  - isPlayer: 0
+    text: "\uCC9C\uD558\uC81C\uC77C\uBBF8\uC5D0 \uCD9C\uC804\uD558\uACA0\uB2E4\uACE0? \uC9C0\uAE08 \uB124 \uC2E4\uB825\uC73C\uB85C?"
+  - isPlayer: 1
+    text: "\uC65C\uC694? \uBABB \uD560 \uAC83 \uAC19\uC544\uC694?"
+  - isPlayer: 0
+    text: "\uB9D0\uB300\uAFB8\uD558\uB294 \uC2E4\uB825\uC740 \uC774\uBBF8 \uCC9C\uD558\uC81C\uC77C\uC774\uAD6C\uB098. \uC5B4\uB514, \uC2E4\uB825\uB3C4 \uADF8\uB7F0\uC9C0 \uBCF4\uC790\uAFB8\uB098."
+  - isPlayer: 1
+    text: "\u2026\uD6C4\uD68C\uD558\uC9C0 \uB9C8\uC138\uC694."
+  afterBattle:
+  - isPlayer: 0
+    text: "\uADF8\uB7ED\uC800\uB7ED \uBD10\uC904 \uB9CC\uD558\uAD6C\uB098."
+  - isPlayer: 1
+    text: "\uC81C\uAC00 \uC774\uACBC\uB294\uB370 \uADF8\uAC8C \uB05D\uC774\uC5D0\uC694?"
+  - isPlayer: 0
+    text: "\uACE0\uC791 \uC5F0\uC2B5 \uB300\uACB0 \uD55C \uBC88 \uC774\uAE30\uACE0 \uAE30\uACE0\uB9CC\uC7A5\uD574\uC9C0\uAE30\uB294."
+  - isPlayer: 1
+    text: "\uB450\uACE0 \uBCF4\uC138\uC694. \uC81C\uAC00 \uAF2D \uCC9C\uD558\uC81C\uC77C\uBBF8\uAC00 \uB420 \uD14C\uB2C8\uAE4C."
+  - isPlayer: 0
+    text: "\uADF8\uB798. \uC774\uC655 \uB098\uAC00\uB294 \uAC70, \uC9C0\uACE0 \uB3CC\uC544\uC62C \uC0DD\uAC01\uC740 \uD558\uC9C0 \uB9D0\uB834."
+  finisherDrawLine: 
+  finisherFailLine: 
+  uniqueMatchup:
+    winsAgainst: 
+    losesTo: 
+  tendency: 0
+  tendencyChance: 0
+  narration:
+  - "\uBBF8\uC18C\uB140\uB780 \uBB34\uC5C7\uC778\uAC00."
+  - "\uB2E8\uC9C0 \uC544\uB984\uB2E4\uC6B4 \uC5BC\uAD74\uC744 \uAC00\uC9C4 \uC790\uC778\uAC00?"
+  - "\uC544\uB2C8\uB2E4."
+  - "\uC5B4\uB5A0\uD55C \uB3C4\uBC1C\uC5D0\uB3C4 \uC790\uC2E0\uC758 \uD45C\uC815\uC744 \uC9C0\uCF1C\uB0B4\uACE0, \uB2E8 \uD55C \uBC88\uC758 \uD45C\uC815\uC73C\uB85C \uC0C1\uB300\uC758 \uAE30\uC138\uB97C \uBB34\uB108\uB728\uB9AC\uB294 \uC790."
+  - "\uADF8 \uC544\uB984\uB2E4\uC6C0\uC758 \uC815\uC810\uC5D0 \uC624\uB974\uB824\uB294 \uC18C\uB140\uB4E4\uC774 \uBAA8\uC778 \uACF3."
+  - "\uADF8\uAC83\uC774 \uBC14\uB85C \uCC9C\uD558\uC81C\uC77C\uBBF8 \uB300\uD68C\uB2E4."
+  steps:
+  - expression: 1
+    highlightChart: 0
+    lines:
+    - isPlayer: 0
+      text: "\uD45C\uC815\uC740 \uB2E4\uC12F \uAC00\uC9C0. \uC6B0\uD558\uB2E8\uC5D0\uC11C \uB124\uAC00 \uC9C0\uC744 \uD45C\uC815\uC744 \uC120\uD0DD\uD558\uB834."
+    - isPlayer: 1
+      text: "\uADF8 \uC815\uB3C4\uB294 \uC800\uB3C4 \uC54C\uC544\uC694."
+    - isPlayer: 0
+      text: "\uC548\uB2E4\uB294 \uC544\uC774\uAC00 \uC120\uD0DD\uB3C4 \uC548 \uD558\uACE0 \uC788\uB2C8?"
+    - isPlayer: 0
+      text: "\uC774\uBC88\uC5D0\uB294 \uBD84\uB178\uB780\uB2E4. \uC0C1\uC131\uD45C\uB97C \uD655\uC778\uD558\uB834."
+  - expression: 4
+    highlightChart: 1
+    lines:
+    - isPlayer: 0
+      text: "\uC544\uBB34 \uD45C\uC815\uC774\uB098 \uC9C0\uC5B4\uC11C\uB294 \uC774\uAE38 \uC218 \uC5C6\uC5B4. \uC0C1\uC131\uD45C\uB97C \uBCF4\uB834."
+    - isPlayer: 1
+      text: "\uC54C\uACE0 \uC788\uB2E4\uB2C8\uAE4C\uC694."
+    - isPlayer: 0
+      text: "\uADF8\uB7FC \uC9C1\uC811 \uBCF4\uC5EC\uC8FC\uB3C4\uB85D \uD574."
+    - isPlayer: 0
+      text: "\uC774\uBC88\uC5D0\uB294 \uBB34\uD45C\uC815\uC774\uB2E4. \uC774\uBC88\uC5D0\uB3C4 \uC81C\uB300\uB85C \uACE8\uB77C \uBCF4\uB834."
+  correctLine: "\uD760. \uAE30\uBCF8\uC740 \uC54C\uACE0 \uC788\uAD6C\uB098."
+  wrongLine: "\uADF8 \uD45C\uC815\uC744 \uC65C \uC120\uD0DD\uD588\uB2C8? \uC0C1\uC131\uD45C\uB97C \uB2E4\uC2DC \uBCF4\uB834."
+  drawLine: "\uAC19\uC740 \uD45C\uC815\uC774\uC796\uB2C8. \uB2E4\uC2DC."

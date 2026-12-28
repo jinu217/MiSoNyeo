@@ -13,6 +13,9 @@ namespace MiSoNyeo
 
         public CharacterData player;
 
+        [Tooltip("본선 전에 한 번 하는 어머니와의 연습 대결")]
+        public TutorialData tutorial;
+
         [Tooltip("진행 순서")]
         public EnemyData[] stages;
     }
