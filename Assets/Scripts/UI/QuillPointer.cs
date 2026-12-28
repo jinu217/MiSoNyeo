@@ -16,6 +16,7 @@ namespace MiSoNyeo
         [SerializeField] Sprite lockedSprite;
         [Tooltip("화면 전체를 덮는 대화창 버튼. 버튼 위로 치지 않는다.")]
         [SerializeField] Button dialogue;
+        [SerializeField] SoundPlayer sound;
 
         [Header("클릭 문양")]
         [Tooltip("꺼 둔 원본. 클릭할 때마다 복제한다.")]
@@ -25,6 +26,7 @@ namespace MiSoNyeo
 
         readonly List<RaycastResult> hits = new();
         PointerEventData pointerData;
+        Button hovered;
 
         /// <summary>연출 중이라 입력을 받지 않는 상태</summary>
         public bool Locked { get; set; }
@@ -42,19 +44,22 @@ namespace MiSoNyeo
             // Screen Space - Overlay 캔버스라 화면 좌표를 그대로 쓴다.
             var position = mouse.position.ReadValue();
             quill.transform.position = position;
-            quill.sprite = Locked ? lockedSprite : IsOverButton(position) ? hoverSprite : normalSprite;
+            var button = Locked ? null : FindButton(position);
+            if (button && button != hovered) sound.Play(Sfx.ButtonHover);
+            hovered = button;
+            quill.sprite = Locked ? lockedSprite : button ? hoverSprite : normalSprite;
             if (mouse.leftButton.wasPressedThisFrame) StartCoroutine(ShowSigil(position));
         }
 
-        bool IsOverButton(Vector2 position)
+        Button FindButton(Vector2 position)
         {
             pointerData ??= new PointerEventData(EventSystem.current);
             pointerData.position = position;
             EventSystem.current.RaycastAll(pointerData, hits);
-            if (hits.Count == 0) return false;
+            if (hits.Count == 0) return null;
 
             var button = hits[0].gameObject.GetComponentInParent<Button>();
-            return button && button != dialogue;
+            return button == dialogue ? null : button;
         }
 
         IEnumerator ShowSigil(Vector2 position)

@@ -15,6 +15,7 @@ namespace MiSoNyeo
 
         [SerializeField] BattleConfig config;
         [SerializeField] QuillPointer pointer;
+        [SerializeField] SoundPlayer sound;
 
         [Header("타이틀")]
         [SerializeField] ImageSlot title;
@@ -89,6 +90,8 @@ namespace MiSoNyeo
         [SerializeField] float moveTime = 0.3f;
         [SerializeField] float closeUpTime = 1f;
         [SerializeField] float fadeTime = 0.5f;
+        [Tooltip("대사 한 글자가 나오는 간격")]
+        [SerializeField] float typeTime = 0.04f;
 
         StageProgress progress;
         Camera view;
@@ -114,13 +117,19 @@ namespace MiSoNyeo
                 expressionButtons[i].onClick.AddListener(() =>
                 {
                     choice = expression;
-                    clicked = true;
+                    SelectButton();
                 });
             }
-            startButton.onClick.AddListener(() => clicked = true);
+            startButton.onClick.AddListener(SelectButton);
+            uniqueButton.onClick.AddListener(SelectButton);
+            retryButton.onClick.AddListener(SelectButton);
             dialogue.onClick.AddListener(() => clicked = true);
-            uniqueButton.onClick.AddListener(() => clicked = true);
-            retryButton.onClick.AddListener(() => clicked = true);
+        }
+
+        void SelectButton()
+        {
+            sound.Play(Sfx.ButtonSelect);
+            clicked = true;
         }
 
         IEnumerator Start()
@@ -153,6 +162,7 @@ namespace MiSoNyeo
                 }
                 yield return Fade(1);
                 progress.Continue();
+                if (!isRetry) sound.Play(Sfx.StageChange);
             }
             yield return PlayEnding();
         }
@@ -176,7 +186,7 @@ namespace MiSoNyeo
 
         IEnumerator PlayBattle()
         {
-            yield return PlayCutIn(startCutIn);
+            yield return PlayCutIn(startCutIn, Sfx.BattleStart);
             yield return Talk(Enemy.startLine, Player.startLine);
 
             for (var turn = 1; Battle.Phase == BattlePhase.Normal; turn++) yield return PlayTurn(turn);
@@ -184,7 +194,7 @@ namespace MiSoNyeo
             turnGuide.text = "";
 
             var won = Battle.Phase == BattlePhase.Won;
-            yield return PlayCutIn(won ? winCutIn : loseCutIn);
+            yield return PlayCutIn(won ? winCutIn : loseCutIn, won ? Sfx.Victory : null);
             ShowFullScreen(won ? Enemy : Player, won ? Enemy.defeatSprite : Player.defeatSprite, "패배 전용 표정");
             yield return new WaitForSeconds(closeUpTime);
             yield return Talk(won ? Enemy.loseLine : Enemy.winLine, won ? Player.winLine : Player.loseLine);
@@ -207,12 +217,19 @@ namespace MiSoNyeo
             split.SetActive(true);
             resultPlaque.SetActive(false);
             splitUI.SetActive(true);
+            sound.Play(Sfx.FaceReveal);
             yield return new WaitForSeconds(revealTime);
 
             // 중앙선이 진 쪽으로 밀린다.
+            sound.Play(turn.outcome == Outcome.Draw ? Sfx.Draw : Sfx.ResultImpact);
             var target = turn.outcome == Outcome.Win ? -splitPush : turn.outcome == Outcome.Lose ? splitPush : 0;
             yield return Animate(moveTime, t => MoveSplitLine(Mathf.Lerp(0, target, t)));
-            ShowHp();
+            if (turn.outcome != Outcome.Draw)
+            {
+                sound.Play(turn.outcome == Outcome.Win ? Sfx.EnemyHit : Sfx.PlayerHit);
+                ShowDamage();
+                if (Battle.Phase == BattlePhase.Finisher) sound.Play(Sfx.FinisherStart);
+            }
             resultPlaque.SetActive(true);
             yield return new WaitForSeconds(revealTime);
             split.SetActive(false);
@@ -228,6 +245,7 @@ namespace MiSoNyeo
             turnGuide.text = "피니시";
             ShowUniqueExpression();
             yield return Animate(moveTime, t => fullScreen.transform.localScale = Vector3.one * Mathf.Lerp(0.3f, 1, t));
+            sound.Play(Sfx.FinisherCutIn);
             yield return Talk(Enemy.uniqueExpressionLine, null);
 
             while (true)
@@ -237,9 +255,10 @@ namespace MiSoNyeo
                 yield return new WaitForSeconds(closeUpTime);
 
                 var outcome = Battle.PlayFinisher(choice);
+                sound.Play(outcome == Outcome.Win ? Sfx.CounterSuccess : outcome == Outcome.Lose ? Sfx.CounterFail : Sfx.FinisherDraw);
                 if (outcome == Outcome.Lose)
                 {
-                    ShowHp();
+                    ShowDamage();
                     var home = fullScreen.transform.localPosition;
                     yield return Animate(moveTime, t => fullScreen.transform.localPosition = home + (Vector3)UnityEngine.Random.insideUnitCircle * (0.3f * (1 - t)));
                 }
@@ -254,10 +273,12 @@ namespace MiSoNyeo
         {
             turnGuide.text = "피니시";
             uniquePanel.SetActive(true);
+            sound.Play(Sfx.UniqueUnlock);
             yield return WaitForClick();
             progress.UseUniqueExpression();
             uniquePanel.SetActive(false);
 
+            sound.Play(Sfx.UniqueUse);
             ShowFullScreen(Player, Player.uniqueExpressionSprite, $"{Player.uniqueExpressionName} 컷인");
             yield return Talk(null, Player.uniqueExpressionLine);
             yield return Fade(1);
@@ -300,7 +321,7 @@ namespace MiSoNyeo
         }
 
         /// <summary>왼쪽에서 들어와 잠시 멈췄다가 오른쪽으로 나간다.</summary>
-        IEnumerator PlayCutIn(Sprite sprite)
+        IEnumerator PlayCutIn(Sprite sprite, Sfx? sfx)
         {
             var width = ((RectTransform)cutIn.canvas.transform).rect.width;
             var rect = cutIn.rectTransform;
@@ -308,6 +329,7 @@ namespace MiSoNyeo
             cutIn.sprite = sprite;
             cutIn.gameObject.SetActive(true);
             yield return Animate(moveTime, t => rect.anchoredPosition = new Vector2(Mathf.Lerp(-width, 0, t), 0));
+            if (sfx.HasValue) sound.Play(sfx.Value);
             yield return new WaitForSeconds(closeUpTime);
             yield return Animate(moveTime, t => rect.anchoredPosition = new Vector2(Mathf.Lerp(0, width, t), 0));
             cutIn.gameObject.SetActive(false);
@@ -346,6 +368,13 @@ namespace MiSoNyeo
             ShowHp(playerPips, playerHpText, Battle.PlayerHp, Player.maxHp);
         }
 
+        void ShowDamage()
+        {
+            ShowHp();
+            sound.Play(Sfx.HpDecrease);
+            if (Battle.Phase == BattlePhase.Lost) sound.Play(Sfx.Defeat);
+        }
+
         static void ShowHp(Image[] pips, TMP_Text text, int hp, int maxHp)
         {
             for (var i = 0; i < pips.Length; i++)
@@ -360,7 +389,7 @@ namespace MiSoNyeo
         IEnumerator Talk(string enemy, string player) =>
             Talk(new DialogueLine { text = enemy }, new DialogueLine { isPlayer = true, text = player });
 
-        /// <summary>한 명씩 말하고 클릭하면 다음으로 넘어간다.</summary>
+        /// <summary>한 명씩 말하고 클릭하면 다음으로 넘어간다. 글자가 나오는 중에 클릭하면 전체를 바로 보여준다.</summary>
         IEnumerator Talk(params DialogueLine[] lines)
         {
             dialogue.gameObject.SetActive(true);
@@ -370,9 +399,27 @@ namespace MiSoNyeo
 
                 speakerName.text = (line.isPlayer ? Player : Enemy).displayName;
                 dialogueLine.text = line.text;
+                yield return TypeLine();
                 yield return WaitForClick();
+                sound.Play(Sfx.DialogueNext);
             }
             dialogue.gameObject.SetActive(false);
+        }
+
+        IEnumerator TypeLine()
+        {
+            clicked = false;
+            pointer.Locked = false;
+            var length = dialogueLine.text.Length;
+            sound.StartTyping();
+            // 마지막 글자는 기다리지 않고 보여줘야 직후의 클릭을 놓치지 않는다.
+            for (var i = 1; i < length && !clicked; i++)
+            {
+                dialogueLine.maxVisibleCharacters = i;
+                yield return new WaitForSeconds(typeTime);
+            }
+            dialogueLine.maxVisibleCharacters = length;
+            sound.StopTyping();
         }
     }
 }

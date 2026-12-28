@@ -58,7 +58,7 @@ namespace MiSoNyeo.Tests
             foreach (var root in scene.GetRootGameObjects())
             foreach (var component in root.GetComponentsInChildren<MonoBehaviour>(true))
             {
-                if (component is not (BattleScreen or ImageSlot or QuillPointer)) continue;
+                if (component is not (BattleScreen or ImageSlot or QuillPointer or SoundPlayer)) continue;
 
                 var property = new SerializedObject(component).GetIterator();
                 while (property.NextVisible(true))
@@ -89,6 +89,22 @@ namespace MiSoNyeo.Tests
                 Assert.That(button.spriteState.highlightedSprite.name, Is.EqualTo(names[i] + "Hover"));
                 Assert.That(button.spriteState.pressedSprite.name, Is.EqualTo(names[i] + "Pressed"));
             }
+        }
+
+        [Test]
+        public void Sounds_AreInDesignNumberOrder()
+        {
+            SoundPlayer player = null;
+            foreach (var root in scene.GetRootGameObjects())
+                if (!player) player = root.GetComponentInChildren<SoundPlayer>(true);
+            var clips = new SerializedObject(player).FindProperty("clips");
+
+            Assert.That(clips.arraySize, Is.EqualTo(System.Enum.GetValues(typeof(Sfx)).Length));
+            for (var i = 0; i < clips.arraySize; i++)
+                Assert.That(clips.GetArrayElementAtIndex(i).objectReferenceValue.name, Does.StartWith($"SFX_{i + 1:000}_"));
+
+            var typing = (AudioSource)new SerializedObject(player).FindProperty("typing").objectReferenceValue;
+            Assert.That(typing.clip.name, Does.StartWith("SFX_004_"));
         }
 
         // 에디터 메모리에는 플레이 중 추가된 글자가 남으므로 저장된 파일을 읽는다.
