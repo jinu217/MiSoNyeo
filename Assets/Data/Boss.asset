@@ -22,8 +22,8 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 5a2771a6d35330b4ea51349d36a9ecde, type: 3}
   - {fileID: 21300000, guid: 36d5c9f69732fad4c9b4ab053d565e3e, type: 3}
   uniqueExpressionName: "\uAD70\uB9BC"
-  uniqueExpressionSprite: {fileID: 0}
-  defeatSprite: {fileID: 0}
+  uniqueExpressionSprite: {fileID: 21300000, guid: 46db3af40c29a8142b2513af46cf918a, type: 3}
+  defeatSprite: {fileID: 21300000, guid: 6ab57c53aa8ac294c8f6b873703e62cd, type: 3}
   uniqueExpressionLine: "\uBBF8\uC18C\uC640 \uBE44\uC6C3\uC74C, \uADF8 \uB4A4\uC5D0 \uC228\uACA8\uC9C4 \uB124 \uC624\uB9CC\uD568\uC744 \uBCF4\uC5EC\uBD10."
   startLine: "\uC790, \uB9C8\uC9C0\uB9C9 \uBB34\uB300\uB97C \uC2DC\uC791\uD574 \uBCFC\uAE4C?"
   halfHpLine: "\uD6CC\uB96D\uD574. \uC774\uC81C\uC57C \uC990\uAC70\uC6CC\uC9C0\uB294\uAD70."
