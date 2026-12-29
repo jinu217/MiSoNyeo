@@ -22,7 +22,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 37fb1c8f15bd0a64eba06c778f205d97, type: 3}
   - {fileID: 21300000, guid: 2daa70aac09bf874aa44c4c5725ddd87, type: 3}
   uniqueExpressionName: "\uAD11\uC18C"
-  uniqueExpressionSprite: {fileID: 0}
+  uniqueExpressionSprite: {fileID: 21300000, guid: 89b366901dd3e9d46baf684a4af995e2, type: 3}
   defeatSprite: {fileID: 21300000, guid: 97f6f7b3a78bda44884cf6126d48a30b, type: 3}
   uniqueExpressionLine: "\uC544\uD558\uD558\uD558! \uC6C3\uC5B4\uBD10! \uC544\uB2C8\uBA74 \uC6B8\uAE30\uB77C\uB3C4 \uD558\uB358\uAC00!"
   startLine: "\uD45C\uC815 \uB300\uACB0? \uC7AC\uBC0C\uACA0\uB2E4! \uC798 \uBD80\uD0C1\uD574!"
