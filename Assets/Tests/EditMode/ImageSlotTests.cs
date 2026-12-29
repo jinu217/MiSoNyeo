@@ -32,8 +32,7 @@ namespace MiSoNyeo.Tests
             Object.DestroyImmediate(texture);
         }
 
-        // 대치 이미지는 전체가 보이게, 배경은 자리를 꽉 채우게 맞춘다.
-        [TestCase("EnemyStanding", 1f)]
+        // 배경은 자리를 꽉 채우게 맞춘다.
         [TestCase("Background", 2f)]
         public void Show_ReplacesPlaceholderAndKeepsAspect(string slotName, float expectedScale)
         {
@@ -50,6 +49,28 @@ namespace MiSoNyeo.Tests
             Assert.That(label.enabled, Is.False);
             Assert.That(image.sprite, Is.EqualTo(sprite));
             Assert.That((Vector2)image.transform.localScale, Is.EqualTo(Vector2.one * expectedScale));
+        }
+
+        // 상반신 그림의 잘린 아래쪽이 보이면 캐릭터가 떠 보이므로 화면 밖까지 내려가야 한다.
+        [Test]
+        public void Standing_ImagesReachBelowScreen()
+        {
+            Camera view = null;
+            foreach (var root in scene.GetRootGameObjects())
+                if (!view) view = root.GetComponentInChildren<Camera>(true);
+            var bottom = view.transform.position.y - view.orthographicSize;
+            var config = AssetDatabase.LoadAssetAtPath<BattleConfig>("Assets/Data/BattleConfig.asset");
+
+            void Check(string slotName, Sprite standing)
+            {
+                var slot = FindSlot(slotName);
+                slot.Show(standing, "");
+                Assert.That(slot.Image.bounds.min.y, Is.LessThan(bottom), standing.name);
+            }
+
+            Check("PlayerStanding", config.player.standingSprite);
+            foreach (var enemy in config.stages) Check("EnemyStanding", enemy.standingSprite);
+            foreach (var step in config.tutorial.steps) Check("EnemyStanding", config.tutorial.expressionSprites[(int)step.expression]);
         }
 
         // 판정으로 자리 너비가 바뀌어도 얼굴 크기는 그대로이고 기준점이 자리 가운데에 있어야 한다.

@@ -6709,7 +6709,7 @@ Transform:
   m_GameObject: {fileID: 1337766506}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.4, y: -0.9, z: 0}
+  m_LocalPosition: {x: -4.4, y: 0.8, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -6747,7 +6747,7 @@ MonoBehaviour:
   placeholder: {fileID: 21300000, guid: 6f3fd6e7bf7d81f489967329ef11fc60, type: 3}
   cover: 0
   mask: {fileID: 0}
-  fixedHeight: 0
+  fixedHeight: 10.3
   size: {x: 7.6, y: 9}
 --- !u!1 &1379982784
 GameObject:
@@ -7445,7 +7445,7 @@ Transform:
   m_GameObject: {fileID: 1564259042}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5.4, y: -1.9, z: 0}
+  m_LocalPosition: {x: 5.4, y: 0.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -7483,8 +7483,8 @@ MonoBehaviour:
   placeholder: {fileID: 21300000, guid: 6f3fd6e7bf7d81f489967329ef11fc60, type: 3}
   cover: 0
   mask: {fileID: 0}
-  fixedHeight: 0
-  size: {x: 7, y: 7}
+  fixedHeight: 9.6
+  size: {x: 8.4, y: 8.4}
 --- !u!1 &1564957570
 GameObject:
   m_ObjectHideFlags: 0
