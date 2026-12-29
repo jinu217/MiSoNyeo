@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: MiSoNyeo::MiSoNyeo.TutorialData
   displayName: "\uC5B4\uBA38\uB2C8"
   maxHp: 2
-  standingSprite: {fileID: 0}
+  standingSprite: {fileID: 21300000, guid: 8b9cb6b45d40a0f49869849198e2a900, type: 3}
   expressionSprites:
   - {fileID: 0}
+  - {fileID: 21300000, guid: 72d212d3d7436f046a990d3cbb0b7728, type: 3}
   - {fileID: 0}
   - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 21300000, guid: 8b9cb6b45d40a0f49869849198e2a900, type: 3}
   uniqueExpressionName: 
   uniqueExpressionSprite: {fileID: 0}
   defeatSprite: {fileID: 0}
