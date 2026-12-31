@@ -154,14 +154,14 @@ namespace MiSoNyeo
                 var expression = (Expression)i;
                 expressionButtons[i].onClick.AddListener(() =>
                 {
-                    choice = expression;
+                    if (Time.timeScale > 0) choice = expression;
                     SelectButton();
                 });
             }
             uniqueButton.onClick.AddListener(SelectButton);
             retryButton.onClick.AddListener(SelectButton);
             titleButton.onClick.AddListener(SelectButton);
-            dialogue.onClick.AddListener(() => clicked = true);
+            dialogue.onClick.AddListener(() => clicked |= Time.timeScale > 0);
         }
 
         void Update()
@@ -183,6 +183,9 @@ namespace MiSoNyeo
 
         void SelectButton()
         {
+            // 여러 손가락으로 동시에 누르면 음량 창이 열린 프레임에도 뒤쪽 버튼의 입력이 들어온다.
+            if (Time.timeScale == 0) return;
+
             sound.Play(Sfx.ButtonSelect);
             clicked = true;
         }
@@ -580,7 +583,8 @@ namespace MiSoNyeo
         {
             clicked = false;
             pointer.Locked = false;
-            while (!clicked) yield return null;
+            // 클릭한 프레임에 음량 창이 열렸으면 닫힌 뒤에 진행한다.
+            while (!clicked || Time.timeScale == 0) yield return null;
             pointer.Locked = true;
         }
 
