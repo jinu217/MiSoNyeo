@@ -239,9 +239,9 @@ namespace MiSoNyeo.Tests
             Assert.That(progress.StageIndex, Is.EqualTo(0));
         }
 
-        // 엔딩 이후의 시작 위치는 기획서에 따로 없어 '가장 최근 도달한 스테이지'를 그대로 따른다.
+        // 저장은 엔딩 장면이 나올 때 전투 화면이 지운다.
         [Test]
-        public void Restart_AfterEnding_ResumesFromBoss()
+        public void Restart_BeforeEndingScene_ResumesFromBoss()
         {
             WinUntilBoss();
             Win();

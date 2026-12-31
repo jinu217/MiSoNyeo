@@ -563,6 +563,8 @@ namespace MiSoNyeo
             yield return new WaitForSeconds(closeUpTime);
             fullScreen.Show(endingSprite, "엔딩\n새로운 천하제일미의 탄생");
             sound.Play(Sfx.Explosion);
+            // 엔딩을 보면 처음 시작할 때처럼 타이틀의 이어하기가 꺼진다.
+            StageProgress.ClearSave();
             yield return Fade(0);
 
             yield return new WaitForSeconds(titleButtonDelay);
