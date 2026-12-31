@@ -31,12 +31,13 @@ namespace MiSoNyeo
         /// <summary>연출 중이라 입력을 받지 않는 상태. 음량 설정은 연출 중에도 쓸 수 있다.</summary>
         public bool Locked { get; set; }
 
-        void OnEnable() => Cursor.visible = false;
-
         void OnDisable() => Cursor.visible = true;
 
         void Update()
         {
+            // 웹에서는 첫 씬이 열린 뒤 엔진이 커서를 다시 켜므로 한 번만 숨기면 타이틀에 커서가 두 개 보인다.
+            Cursor.visible = false;
+
             var mouse = Mouse.current;
             quill.enabled = mouse != null;
             if (mouse == null) return;
