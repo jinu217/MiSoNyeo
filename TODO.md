@@ -73,3 +73,4 @@ Claude와 Codex가 함께 쓰는 작업 목록이다. 기준은 게임 기획서
 | T54 | 기본 대치 화면 캐릭터 크기 | `Battle.unity`, `ImageSlotTests`. 상대와 주인공 뒷모습을 키우고 내려서 그림 아래 끝이 화면에 보이지 않게 함. `ImageSlot`의 고정 높이(상대 10.3, 주인공 9.6)를 사용해 캐릭터마다 얼굴 높이가 같음 | 완료 | Claude | 통과 12-29 | 통과 12-29 |
 | T55 | 챔피언 군림·패배 이미지 | `Boss.asset`, `Assets/Art/Characters`. 필살기 대결의 고유 표정(군림)과 패배 전용 표정. 적 1~4의 같은 이미지와 화풍을 맞춰 새로 제작 | 완료 | Claude | 통과 12-29 | 통과 12-29 |
 | T56 | 사용하지 않는 파일 정리 | Unity 기본 템플릿 파일 삭제. `Assets/TutorialInfo`, `Assets/Readme.asset`, `SampleScene.unity`, `Lit2DSceneTemplate.scenetemplate`, `Assets/Settings/Scenes`, TextMesh Pro 예제 머티리얼 2개(`LiberationSans SDF - Drop Shadow`, `Outline`). 게임 이미지와 음원은 모두 사용 중이라 유지 | 완료 | Claude | 통과 12-31 | 통과 12-31 |
+| T57 | 폴더 구조 정리 | `Assets/Art`, `Assets/Audio`, `BattleDataTests`, `AGENTS.md`. 음원 폴더 3개를 `Audio/BGM`, `SFX`, `Voice`로 모으고 캐릭터 이미지는 인물별, UI 이미지는 용도별로 나눔. 파일 이름과 .meta GUID는 유지. T56까지의 설명에 있는 경로는 이동 전 위치 | 완료 | Claude | 통과 12-29 | 통과 12-31 |

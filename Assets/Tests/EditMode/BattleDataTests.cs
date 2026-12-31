@@ -132,7 +132,7 @@ namespace MiSoNyeo.Tests
         {
             for (var i = 0; i < voices.Length; i++)
             {
-                var path = $"Assets/voice_sfx_pack/VOICE_{character}_{i + 1:00}.mp3";
+                var path = $"Assets/Audio/Voice/VOICE_{character}_{i + 1:00}.mp3";
                 Assert.That(voices[i], Is.EqualTo(AssetDatabase.LoadAssetAtPath<AudioClip>(path)), path);
             }
         }

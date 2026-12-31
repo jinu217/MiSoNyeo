@@ -45,10 +45,12 @@
 ### 폴더
 
 - `Assets/Data/`: ScriptableObject 에셋
-- `Assets/Art/Backgrounds/`, `Characters/`, `UI/`: 배경, 캐릭터, UI 이미지
-- `Assets/expression_battle_sfx_pack/`: 효과음
-- `Assets/BGM/`: 배경음악. 곡명과 제작자는 `CREDITS.md`에 적는다
-- `Assets/voice_sfx_pack/`: 캐릭터 음성. 파일 이름은 기획서의 VOICE 번호와 같다
+- `Assets/Art/Backgrounds/`: 대결 장소 배경
+- `Assets/Art/Characters/`: 캐릭터 이미지. 인물마다 데이터 에셋과 같은 이름의 폴더(`Player`, `Mother`, `Enemy1`~`Enemy4`, `Boss`)에 둔다
+- `Assets/Art/UI/`: `Battle`(전투 화면), `Expressions`(표정 버튼), `Pointer`(커서), `Title`(타이틀), `Volume`(음량 설정 창)
+- `Assets/Audio/BGM/`: 배경음악. 곡명과 제작자는 `CREDITS.md`에 적는다
+- `Assets/Audio/SFX/`: 효과음. 파일 이름은 기획서의 SFX 번호와 같다
+- `Assets/Audio/Voice/`: 캐릭터 음성. 파일 이름은 기획서의 VOICE 번호와 같다
 - `Assets/Prefabs/`: 여러 씬이 함께 쓰는 UI
 - `Assets/Scripts/Data/`, `Battle/`, `UI/`: 데이터 클래스, 로직, 화면
 - `Assets/Tests/EditMode/`: 로직 테스트
