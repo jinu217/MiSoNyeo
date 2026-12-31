@@ -24,6 +24,10 @@ namespace MiSoNyeo
             startButton.onClick.AddListener(() => StartCoroutine(EnterBattle(true)));
             continueButton.onClick.AddListener(() => StartCoroutine(EnterBattle(false)));
             quitButton.onClick.AddListener(Quit);
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // 브라우저에서 Application.Quit을 부르면 창은 닫히지 않고 화면만 멈춘다.
+            quitButton.gameObject.SetActive(false);
+#endif
         }
 
         void Start() => sound.PlayMusic(Bgm.Title);
