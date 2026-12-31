@@ -21,8 +21,8 @@ namespace MiSoNyeo
         {
             continueButton.interactable = StageProgress.HasSave;
 
-            startButton.onClick.AddListener(() => StartCoroutine(EnterBattle(true)));
-            continueButton.onClick.AddListener(() => StartCoroutine(EnterBattle(false)));
+            startButton.onClick.AddListener(() => TryEnterBattle(true));
+            continueButton.onClick.AddListener(() => TryEnterBattle(false));
             quitButton.onClick.AddListener(Quit);
 #if UNITY_WEBGL && !UNITY_EDITOR
             // 브라우저에서 Application.Quit을 부르면 창은 닫히지 않고 화면만 멈춘다.
@@ -31,6 +31,12 @@ namespace MiSoNyeo
         }
 
         void Start() => sound.PlayMusic(Bgm.Title);
+
+        /// <summary>여러 손가락으로 동시에 눌러도 먼저 들어온 입력 하나만 처리한다. 음량 창이 열려 있으면 무시한다.</summary>
+        void TryEnterBattle(bool startOver)
+        {
+            if (!pointer.Locked && Time.timeScale > 0) StartCoroutine(EnterBattle(startOver));
+        }
 
         IEnumerator EnterBattle(bool startOver)
         {
