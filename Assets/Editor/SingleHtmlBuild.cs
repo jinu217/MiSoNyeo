@@ -33,6 +33,17 @@ namespace MiSoNyeo.Editor
       }
 ";
 
+        // 유니티 기본 화면은 1280x720으로 고정되어 작은 창에서 잘린다. 16:9를 지키면서 창에 맞춘다.
+        const string FitToWindow = @"
+#unity-container { --footer: 38px }
+#unity-container.unity-mobile { --footer: 0px; background: #231F20 }
+#unity-fullscreen-container:not(:fullscreen) {
+  width: min(100vw, (100dvh - var(--footer)) * 16 / 9) !important;
+  height: min(100vw * 9 / 16, 100dvh - var(--footer)) !important;
+}
+.unity-mobile #unity-fullscreen-container:not(:fullscreen) { position: absolute; inset: 0; margin: auto }
+";
+
         public int callbackOrder => 0;
 
         // 이 설정은 프로젝트가 아니라 각자의 Library에 저장되므로 빌드할 때마다 지정한다.
@@ -55,7 +66,7 @@ namespace MiSoNyeo.Editor
 
             var css = Regex.Replace(File.ReadAllText(Path.Combine(template, "style.css")), @"url\(\s*['""]?([^'"")]+)['""]?\)",
                 m => $"url('{DataUri(Path.Combine(template, m.Groups[1].Value))}')", RegexOptions.IgnoreCase);
-            html = Replace(html, @"<link rel=""stylesheet"" href=""TemplateData/style.css"">", _ => $"<style>\n{css}</style>");
+            html = Replace(html, @"<link rel=""stylesheet"" href=""TemplateData/style.css"">", _ => $"<style>\n{css}{FitToWindow}</style>");
             html = Replace(html, @"TemplateData/([\w.-]+)", m => DataUri(Path.Combine(template, m.Groups[1].Value)));
             html = Replace(html, @"buildUrl\s*\+\s*[""']/([^""']+)[""']", m => File.Exists(Path.Combine(folder, "Build", m.Groups[1].Value))
                 ? $"embedded(\"{m.Groups[1].Value}\")"
