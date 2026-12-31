@@ -43,10 +43,11 @@ namespace MiSoNyeo
         [SerializeField] float shakeSize = 0.25f;
         [Tooltip("진 쪽 얼굴이 뒤로 밀리는 거리")]
         [SerializeField] float recoil = 0.6f;
-        [Tooltip("분할 화면 위에 표시하는 표정 이름과 결과판 전체")]
+        [Tooltip("분할 화면 위에 표시하는 표정 카드와 결과판 전체")]
         [SerializeField] GameObject splitUI;
-        [SerializeField] TMP_Text enemyChoiceText;
-        [SerializeField] TMP_Text playerChoiceText;
+        [Tooltip("턴 표시 양옆에 놓는 카드. 표정 버튼의 이미지를 함께 쓴다.")]
+        [SerializeField] Image enemyCard;
+        [SerializeField] Image playerCard;
         [SerializeField] GameObject resultPlaque;
         [SerializeField] TMP_Text resultText;
 
@@ -172,6 +173,9 @@ namespace MiSoNyeo
         void FitScreen()
         {
             screenSize.x = screenSize.y * view.aspect;
+            // 16:10보다 좁으면 체력과 턴 표시 사이에 카드가 들어갈 자리가 없어 그 아래에 둔다.
+            foreach (var card in new[] { enemyCard.rectTransform, playerCard.rectTransform })
+                card.anchoredPosition = new Vector2(card.anchoredPosition.x, view.aspect < 1.58f ? -210 : -92);
             background.Resize(screenSize);
             fullScreen.Resize(screenSize);
             if (split.activeSelf) MoveSplitLine(splitLine.localPosition.x);
@@ -373,8 +377,8 @@ namespace MiSoNyeo
         {
             enemyFace.Show(Enemy.expressionSprites[(int)turn.enemy], $"{Enemy.displayName}\n{ExpressionNames[(int)turn.enemy]}");
             playerFace.Show(Player.expressionSprites[(int)turn.player], $"{Player.displayName}\n{ExpressionNames[(int)turn.player]}");
-            enemyChoiceText.text = ExpressionNames[(int)turn.enemy];
-            playerChoiceText.text = ExpressionNames[(int)turn.player];
+            enemyCard.sprite = expressionButtons[(int)turn.enemy].image.sprite;
+            playerCard.sprite = expressionButtons[(int)turn.player].image.sprite;
             resultText.text = turn.outcome == Outcome.Win ? "우세" : turn.outcome == Outcome.Lose ? "열세" : "무승부";
             resultPlaque.SetActive(false);
             ShowStanding(false);
@@ -429,6 +433,11 @@ namespace MiSoNyeo
                 sound.PlayPlayerVoice(won ? Player.turnWinVoice : Player.hitVoice);
                 sound.PlayEnemyVoice(won ? Enemy.hitVoice : Enemy.turnWinVoice);
                 ShowDamage();
+                // 이긴 카드는 밝은 이미지(마우스 오버), 진 카드는 어두운 이미지(클릭)로 바꾼다.
+                var enemyStates = expressionButtons[(int)turn.enemy].spriteState;
+                var playerStates = expressionButtons[(int)turn.player].spriteState;
+                enemyCard.sprite = won ? enemyStates.pressedSprite : enemyStates.highlightedSprite;
+                playerCard.sprite = won ? playerStates.highlightedSprite : playerStates.pressedSprite;
                 // 튜토리얼에는 필살기 대결이 없다.
                 if (Battle.Phase == BattlePhase.Finisher && tutorial == null) sound.Play(Sfx.FinisherStart);
                 resultPlaque.SetActive(true);
@@ -620,17 +629,6 @@ namespace MiSoNyeo
             playerFace.transform.localPosition = new Vector3((x + half) / 2, 0);
             enemyFace.Resize(new Vector2(half + x, screenSize.y));
             playerFace.Resize(new Vector2(half - x, screenSize.y));
-            PlaceAbove(enemyChoiceText.rectTransform, enemyFace.transform);
-            PlaceAbove(playerChoiceText.rectTransform, playerFace.transform);
-        }
-
-        /// <summary>UI를 월드에 있는 대상과 같은 가로 위치에 둔다. 화면 크기가 바뀌어도 어긋나지 않게 앵커로 맞춘다.</summary>
-        void PlaceAbove(RectTransform ui, Transform target)
-        {
-            var x = target.localPosition.x / screenSize.x + 0.5f;
-            ui.anchorMin = new Vector2(x, ui.anchorMin.y);
-            ui.anchorMax = new Vector2(x, ui.anchorMax.y);
-            ui.anchoredPosition = new Vector2(0, ui.anchoredPosition.y);
         }
 
         void ShowUniqueExpression() => ShowFullScreen(Enemy, Enemy.uniqueExpressionSprite, $"{Enemy.uniqueExpressionName} 컷인");
