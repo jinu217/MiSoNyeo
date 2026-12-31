@@ -53,5 +53,6 @@
 - `Assets/Audio/Voice/`: 캐릭터 음성. 파일 이름은 기획서의 VOICE 번호와 같다
 - `Assets/Prefabs/`: 여러 씬이 함께 쓰는 UI
 - `Assets/Scripts/Data/`, `Battle/`, `UI/`: 데이터 클래스, 로직, 화면
+- `Assets/Editor/`: 에디터 전용 스크립트. `SingleHtmlBuild`가 WebGL 빌드를 HTML 파일 하나로 묶는다
 - `Assets/Tests/EditMode/`: 로직 테스트
 - 어셈블리 정의는 `Assets/Scripts/`와 `Assets/Tests/EditMode/`에 하나씩 둔다.
